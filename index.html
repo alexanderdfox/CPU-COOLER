@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NanoPipe CAD v3.6 — Universal 2010–2026 Vented Cross-Bar Cooler</title>
+    <title>NanoPipe CAD v3.7 — Universal 2010–2026 Vented Cross-Bar Cooler (Air Cooling)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -58,9 +58,9 @@
                 <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center font-mono font-bold text-amber-300 text-sm">Cu</div>
                 <div>
                     <h1 class="text-sm sm:text-base font-bold text-slate-100 leading-tight">
-                        NanoPipe <span class="text-sky-400 font-mono">CAD</span> <span class="text-xs font-mono text-emerald-400">v3.6</span>
+                        NanoPipe <span class="text-sky-400 font-mono">CAD</span> <span class="text-xs font-mono text-emerald-400">v3.7</span>
                     </h1>
-                    <p class="text-[11px] font-mono text-slate-400">Valid OpenSCAD Cross-Bar Lattice · Exact CPU-Scaled Geometry · Bench/Test Slug</p>
+                    <p class="text-[11px] font-mono text-slate-400">Air-Cooling &amp; Fluid Lattice · Exact CPU-Scaled Geometry · Bench/Test Slug</p>
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -76,7 +76,7 @@
     <div class="bg-amber-950/50 border-b border-amber-500/30 px-4 py-2 text-[11px] font-mono text-amber-200">
         <div class="max-w-[1640px] mx-auto flex flex-wrap items-center justify-between gap-2">
             <span><strong>BENCH / TEST SLUG NOTICE:</strong> Vented unsealed metal AM block (no phase-change containment, no socket retention bracket). Purge all powder &amp; lap contact face before any test.</span>
-            <span class="text-emerald-300">OpenSCAD: valid syntax (no loop mutation)</span>
+            <span class="text-emerald-300">Air Cooling Mode Active · OpenSCAD valid syntax</span>
         </div>
     </div>
 
@@ -112,7 +112,47 @@
             </section>
 
             <section class="cad-panel rounded-2xl p-4 space-y-3">
-                <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-300">Cross-Bar Lattice &amp; Fluid</h2>
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-300">Cooling Mode &amp; Lattice</h2>
+                    <span id="modeBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">AIR FLOW</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-950 border border-slate-800">
+                    <button type="button" id="btnModeAir" class="py-1.5 rounded-lg text-xs font-mono bg-sky-500/25 text-sky-200 border border-sky-500/40 cursor-pointer">Air Cooling</button>
+                    <button type="button" id="btnModeFluid" class="py-1.5 rounded-lg text-xs font-mono text-slate-400 hover:text-slate-200 cursor-pointer">Liquid / 2-Phase</button>
+                </div>
+
+                <div id="airControls" class="rounded-xl bg-slate-950/90 border border-sky-500/25 p-3 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-sky-300">Airflow &amp; Fin Stack</span>
+                        <span id="airCfmReadout" class="text-[10px] font-mono text-emerald-300">~62 CFM</span>
+                    </div>
+                    <select id="airModeSelect" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100 cursor-pointer">
+                        <option value="forced_fan">Forced Convection (PWM Fan)</option>
+                        <option value="push_pull">Push-Pull Dual Fan</option>
+                        <option value="natural">Natural Convection (Fanless)</option>
+                    </select>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-[11px]">
+                                <label for="sliderFanRpm" class="text-slate-400">Fan Speed</label>
+                                <span id="valFanRpm" class="font-mono text-sky-300">1800 RPM</span>
+                            </div>
+                            <input type="range" id="sliderFanRpm" min="0" max="4500" step="100" value="1800">
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-[11px]">
+                                <label for="sliderFinPitchMm" class="text-slate-400">Fin Pitch</label>
+                                <span id="valFinPitchMm" class="font-mono text-amber-300">2.2 mm</span>
+                            </div>
+                            <input type="range" id="sliderFinPitchMm" min="1.0" max="6.0" step="0.2" value="2.2">
+                        </div>
+                    </div>
+                    <label class="flex items-center justify-between text-[11px] text-slate-300 cursor-pointer">
+                        <span>Show 3D Airflow Fan &amp; Streamlines</span>
+                        <input type="checkbox" id="chkShowFan3D" checked class="accent-sky-400">
+                    </label>
+                </div>
 
                 <div class="space-y-1">
                     <div class="flex justify-between text-xs">
@@ -140,15 +180,16 @@
 
                 <div class="space-y-1">
                     <div class="flex justify-between text-xs">
-                        <label for="sliderLayers" class="text-slate-300">Stacked Tiers</label>
+                        <label for="sliderLayers" class="text-slate-300">Stacked Tiers / Fins</label>
                         <span id="valLayers" class="font-mono text-sky-300">6 tiers</span>
                     </div>
                     <input type="range" id="sliderLayers" min="1" max="12" step="1" value="6">
                 </div>
 
-                <div class="space-y-1">
-                    <label for="coolantSelect" class="text-xs text-slate-300 font-medium block">Working Fluid (Model)</label>
+                <div id="fluidControlWrap" class="space-y-1 opacity-60">
+                    <label for="coolantSelect" class="text-xs text-slate-300 font-medium block">Working Fluid (Liquid Mode)</label>
                     <select id="coolantSelect" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-slate-100 cursor-pointer">
+                        <option value="air">Ambient Air (Dry Convection)</option>
                         <option value="water">Deionized Water (2-Phase Wick)</option>
                         <option value="nanofluid">CuO/Al₂O₃ Nanofluid Wick</option>
                         <option value="liquid_metal">Liquid Metal GaIn (Single-Phase)</option>
@@ -191,14 +232,14 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div class="space-y-1">
                         <div class="flex justify-between text-xs">
-                            <label for="sliderVelocity" class="text-slate-300">Velocity</label>
-                            <span id="valVelocity" class="font-mono text-sky-300">2.5 m/s</span>
+                            <label for="sliderVelocity" class="text-slate-300">Face Velocity</label>
+                            <span id="valVelocity" class="font-mono text-sky-300">3.8 m/s</span>
                         </div>
-                        <input type="range" id="sliderVelocity" min="0.5" max="10" step="0.5" value="2.5">
+                        <input type="range" id="sliderVelocity" min="0.5" max="12" step="0.5" value="3.8">
                     </div>
                     <div class="space-y-1">
                         <div class="flex justify-between text-xs">
-                            <label for="sliderTempIn" class="text-slate-300">Inlet Temp</label>
+                            <label for="sliderTempIn" class="text-slate-300">Ambient Temp</label>
                             <span id="valTempIn" class="font-mono text-sky-300">25 °C</span>
                         </div>
                         <input type="range" id="sliderTempIn" min="10" max="55" step="1" value="25">
@@ -267,8 +308,8 @@
                     <div id="threeContainer" class="w-full h-full"></div>
                     <canvas id="simCanvas" class="w-full h-full hidden"></canvas>
                     <div class="pointer-events-none absolute bottom-3 left-3 right-3 flex items-center justify-between text-[11px] font-mono text-slate-300/90">
-                        <span id="viewportCaption" class="px-2.5 py-1 rounded-lg bg-slate-900/85 border border-slate-700/70">Drag to orbit · Scroll to zoom</span>
-                        <span id="regimeLabel" class="px-2.5 py-1 rounded-lg bg-slate-900/85 border border-slate-700/70 text-sky-300">Vented Cross-Bar Lattice</span>
+                        <span id="viewportCaption" class="px-2.5 py-1 rounded-lg bg-slate-900/85 border border-slate-700/70">Drag to orbit · Scroll to zoom · Air streamlines + fan</span>
+                        <span id="regimeLabel" class="px-2.5 py-1 rounded-lg bg-slate-900/85 border border-slate-700/70 text-sky-300">Air Cooling · Vented Cross-Bar</span>
                     </div>
                 </div>
             </div>
@@ -287,7 +328,7 @@
                 <div class="cad-panel rounded-2xl p-3.5">
                     <div class="text-[11px] text-slate-400">Thermal Stress (ΔT)</div>
                     <div id="metricStress" class="text-xl font-mono font-bold text-sky-300 mt-1">-- MPa</div>
-                    <div id="metricDp" class="text-[11px] font-mono text-slate-400 mt-0.5">ΔP: -- kPa</div>
+                    <div id="metricDp" class="text-[11px] font-mono text-slate-400 mt-0.5">ΔP: -- Pa</div>
                 </div>
                 <div class="cad-panel rounded-2xl p-3.5">
                     <div class="text-[11px] text-slate-400">Nusselt &amp; Reynolds</div>
@@ -325,14 +366,14 @@
         };
 
         const COOLANTS = {
-            water: { name: 'Deionized Water', rho: 997, mu: 0.00089, k: 0.607, cp: 4184, twoPhase: true },
-            nanofluid: { name: 'CuO/Al₂O₃ Nanofluid', rho: 1086, mu: 0.00105, k: 0.72, cp: 3920, twoPhase: true },
-            liquid_metal: { name: 'Liquid Metal GaIn', rho: 6280, mu: 0.00199, k: 16.5, cp: 365, twoPhase: false },
-            fluorinert: { name: 'Fluorinert FC-72', rho: 1680, mu: 0.00064, k: 0.057, cp: 1100, twoPhase: true },
-            sco2: { name: 'Supercritical CO₂', rho: 650, mu: 0.00005, k: 0.075, cp: 2100, twoPhase: false }
+            air: { name: 'Ambient Air (Dry)', rho: 1.184, mu: 0.0000185, k: 0.0262, cp: 1007, twoPhase: false, isAir: true },
+            water: { name: 'Deionized Water', rho: 997, mu: 0.00089, k: 0.607, cp: 4184, twoPhase: true, isAir: false },
+            nanofluid: { name: 'CuO/Al₂O₃ Nanofluid', rho: 1086, mu: 0.00105, k: 0.72, cp: 3920, twoPhase: true, isAir: false },
+            liquid_metal: { name: 'Liquid Metal GaIn', rho: 6280, mu: 0.00199, k: 16.5, cp: 365, twoPhase: false, isAir: false },
+            fluorinert: { name: 'Fluorinert FC-72', rho: 1680, mu: 0.00064, k: 0.057, cp: 1100, twoPhase: true, isAir: false },
+            sco2: { name: 'Supercritical CO₂', rho: 650, mu: 0.00005, k: 0.075, cp: 2100, twoPhase: false, isAir: false }
         };
 
-        
         const SOCKET_MOUNTS = {
             universal_2010_2026: { name: 'Universal 2010–2026 Multi-Bracket', spacingX: 78, spacingY: 78, holeD: 3.4, keepoutMm: 46, note: 'Covers LGA115x/1200/1700/1851 & AM4/AM5 envelopes' },
             intel_lga115x_1200: { name: 'Intel LGA1150/1151/1155/1156/1200 (2010–2021)', spacingX: 75, spacingY: 75, holeD: 3.3, keepoutMm: 45, note: '75×75 mm square hole pattern' },
@@ -350,9 +391,14 @@
         };
 
         const state = {
+            coolingMode: 'air', // 'air' | 'fluid'
+            airMode: 'forced_fan', // 'forced_fan' | 'push_pull' | 'natural'
+            fanRpm: 1800,
+            finPitchMm: 2.2,
+            showFan3D: true,
             cpuKey: 'desktop_high', diameterNm: 150, pitchNm: 450, branchRatio: 0.70,
-            layers: 6, coolantKey: 'water', copperGrade: 'c11000', wickUm: 120,
-            cavityUm: 350, velocityMs: 2.5, tempInC: 25, viewMode: '3d',
+            layers: 6, coolantKey: 'air', copperGrade: 'c11000', wickUm: 120,
+            cavityUm: 350, velocityMs: 3.8, tempInC: 25, viewMode: '3d',
             isAnimating: true, renderStyle3D: 'solid', thermalColor3D: true,
             printScale: 1, reliefVents: true, socketKey: 'universal_2010_2026', includeBracket: true
         };
@@ -395,68 +441,123 @@
         }
 
         function initParticles() {
-            particles = Array.from({ length: 80 }, () => ({
-                x: Math.random(), y: Math.random(), speed: 0.4 + Math.random() * 0.9
+            particles = Array.from({ length: 90 }, () => ({
+                x: Math.random(), y: Math.random(), speed: 0.45 + Math.random() * 0.95
             }));
         }
 
         function calculatePhysics() {
             const cpu = CPU_PRESETS[state.cpuKey];
-            const fluid = COOLANTS[state.coolantKey];
+            const isAir = state.coolingMode === 'air';
+            const fluid = isAir ? COOLANTS.air : COOLANTS[state.coolantKey === 'air' ? 'water' : state.coolantKey];
             const cu = COPPER_GRADES[state.copperGrade];
 
-            const D = state.diameterNm * 1e-9;
-            const P = Math.max(state.pitchNm, state.diameterNm + 20) * 1e-9;
             const dieAreaM2 = cpu.dieSizeMm2 * 1e-6;
             const dieAreaCm2 = cpu.dieSizeMm2 * 1e-2;
             const L_die = Math.sqrt(dieAreaM2);
-
-            const totalChannels = Math.max(1, L_die / P) * state.layers;
-            const A_pipe = Math.PI * Math.pow(D / 2, 2);
-            const Q_vol = totalChannels * A_pipe * state.velocityMs;
-            const massFlow = fluid.rho * Q_vol;
-
-            const Re = (fluid.rho * state.velocityMs * D) / fluid.mu;
-            const crossBarBoost = 1 + 0.7 * Math.sin(state.branchRatio * Math.PI * 0.5) * Math.min(2.5, Math.sqrt(Math.max(0.05, Re)));
-            const Nu = 4.36 * crossBarBoost;
-
-            const h_raw = (Nu * fluid.k) / D;
-            const vaporFactor = fluid.twoPhase ? (1.35 + Math.min(0.85, (state.cavityUm / 600) * 0.45)) : 1.0;
-            const h_eff = vaporFactor / ((1 / h_raw) + 1.2e-8);
-
-            const A_surface = totalChannels * (Math.PI * D * L_die) * (1 + 0.6 * state.branchRatio);
-            const R_wick = (state.wickUm * 1e-6) / (cu.k * 0.28 * dieAreaM2);
-            const R_conv = 1 / (h_eff * A_surface);
-            const R_cond = (0.0006 / (cu.k * dieAreaM2)) + (0.009 / dieAreaCm2) + R_wick;
-            const R_cal = massFlow > 1e-12 ? 0.5 / (massFlow * fluid.cp) : 0.5;
-            const phaseDiscount = fluid.twoPhase ? 0.42 : 1.0;
-            const R_th = R_cond + R_conv + Math.min(0.42, R_cal * 0.000011 * phaseDiscount * (250 / Math.max(20, state.diameterNm)));
-
             const heatFlux = cpu.tdpW / dieAreaCm2;
-            const Tj = state.tempInC + cpu.tdpW * R_th;
-            const margin = cpu.tjMaxC - Tj;
 
-            const deltaT = Math.max(0, Tj - state.tempInC);
-            const ventReliefFactor = state.reliefVents ? 0.48 : 1.0;
-            const thermalStressMPa = cu.cte * deltaT * cu.modulusGPa * 1000 * ventReliefFactor;
+            let Tj, margin, R_th, deltaP_kPa, Nu, Re, cfm = 0, dryoutRisk = false, stressRisk = false;
 
-            const L_seg = 12e-6;
-            const deltaP_Pa = ((32 * fluid.mu * L_seg * state.velocityMs) / (D * D)) + (0.85 * state.branchRatio) * 0.5 * fluid.rho * state.velocityMs * state.velocityMs;
-            const deltaP_kPa = (deltaP_Pa * (fluid.twoPhase ? 0.72 : 1.0)) / 1000;
+            if (isAir) {
+                const rpmFactor = state.airMode === 'natural' ? 0 : (state.fanRpm / 1800);
+                const pushPullBoost = state.airMode === 'push_pull' ? 1.32 : 1.0;
+                const vAir = state.airMode === 'natural'
+                    ? 0.35
+                    : Math.max(0.4, state.velocityMs * (0.45 + 0.65 * rpmFactor) * pushPullBoost);
 
-            const dryoutRisk = fluid.twoPhase && heatFlux > 260 && state.wickUm < 100;
-            const stressRisk = thermalStressMPa > 190 || (!state.reliefVents && deltaT > 55);
-            const status = (margin < 0 || dryoutRisk || stressRisk) ? 'THROTTLING' : (margin < 15 ? 'WARNING' : 'OPTIMAL');
+                const finGapM = Math.max(0.0006, (state.finPitchMm - 0.35) * 1e-3);
+                const finCount = Math.max(4, Math.round((L_die + 0.045) / (state.finPitchMm * 1e-3)));
+                const finHeightM = 0.032 + state.layers * 0.0055;
+                const A_fins = finCount * 2 * (L_die + 0.04) * finHeightM * (1 + 0.15 * state.branchRatio);
 
-            results = {
-                cpu, fluid, cu, Tj, margin, heatFlux, thermalStressMPa, deltaP_kPa, Re, Nu, status, dryoutRisk, stressRisk
-            };
+                const Dh = 2 * finGapM;
+                Re = (fluid.rho * vAir * Dh) / fluid.mu;
+                const Pr = (fluid.mu * fluid.cp) / fluid.k;
+                Nu = state.airMode === 'natural'
+                    ? 3.66
+                    : Math.max(4.0, 0.664 * Math.sqrt(Math.max(1, Re)) * Math.cbrt(Pr) * (1 + 0.25 * state.branchRatio));
+
+                const h_air = (Nu * fluid.k) / Dh;
+                const finEff = 0.82;
+                const R_conv_air = 1 / (h_air * A_fins * finEff);
+                const R_base = 0.0012 / (cu.k * dieAreaM2) + 0.006 / dieAreaCm2;
+                R_th = R_base + R_conv_air;
+
+                Tj = state.tempInC + cpu.tdpW * R_th;
+                margin = cpu.tjMaxC - Tj;
+
+                const faceAreaM2 = Math.pow(Math.max(0.06, L_die + 0.055), 2);
+                const m3s = faceAreaM2 * vAir * (state.airMode === 'natural' ? 0.35 : 0.72);
+                cfm = m3s * 2118.88;
+
+                // Pressure drop in Pa (displayed as Pa for air)
+                const dpPa = state.airMode === 'natural'
+                    ? 0.4
+                    : (0.5 * fluid.rho * vAir * vAir * (1.8 + state.layers * 0.32) * (2.2 / Math.max(1.0, state.finPitchMm)));
+                deltaP_kPa = dpPa / 1000;
+
+                const deltaT = Math.max(0, Tj - state.tempInC);
+                const ventReliefFactor = state.reliefVents ? 0.52 : 1.0;
+                const thermalStressMPa = cu.cte * deltaT * cu.modulusGPa * 1000 * ventReliefFactor;
+                stressRisk = thermalStressMPa > 195;
+
+                results = {
+                    cpu, fluid, cu, isAir, cfm, dpPa, Tj, margin, heatFlux, thermalStressMPa, deltaP_kPa, Re, Nu,
+                    status: margin < 0 || stressRisk ? 'THROTTLING' : (margin < 15 ? 'WARNING' : 'OPTIMAL'),
+                    dryoutRisk: false, stressRisk
+                };
+            } else {
+                const D = state.diameterNm * 1e-9;
+                const P = Math.max(state.pitchNm, state.diameterNm + 20) * 1e-9;
+                const totalChannels = Math.max(1, L_die / P) * state.layers;
+                const A_pipe = Math.PI * Math.pow(D / 2, 2);
+                const Q_vol = totalChannels * A_pipe * state.velocityMs;
+                const massFlow = fluid.rho * Q_vol;
+
+                Re = (fluid.rho * state.velocityMs * D) / fluid.mu;
+                const crossBarBoost = 1 + 0.7 * Math.sin(state.branchRatio * Math.PI * 0.5) * Math.min(2.5, Math.sqrt(Math.max(0.05, Re)));
+                Nu = 4.36 * crossBarBoost;
+
+                const h_raw = (Nu * fluid.k) / D;
+                const vaporFactor = fluid.twoPhase ? (1.35 + Math.min(0.85, (state.cavityUm / 600) * 0.45)) : 1.0;
+                const h_eff = vaporFactor / ((1 / h_raw) + 1.2e-8);
+
+                const A_surface = totalChannels * (Math.PI * D * L_die) * (1 + 0.6 * state.branchRatio);
+                const R_wick = (state.wickUm * 1e-6) / (cu.k * 0.28 * dieAreaM2);
+                const R_conv = 1 / (h_eff * A_surface);
+                const R_cond = (0.0006 / (cu.k * dieAreaM2)) + (0.009 / dieAreaCm2) + R_wick;
+                const R_cal = massFlow > 1e-12 ? 0.5 / (massFlow * fluid.cp) : 0.5;
+                const phaseDiscount = fluid.twoPhase ? 0.42 : 1.0;
+                R_th = R_cond + R_conv + Math.min(0.42, R_cal * 0.000011 * phaseDiscount * (250 / Math.max(20, state.diameterNm)));
+
+                Tj = state.tempInC + cpu.tdpW * R_th;
+                margin = cpu.tjMaxC - Tj;
+
+                const deltaT = Math.max(0, Tj - state.tempInC);
+                const ventReliefFactor = state.reliefVents ? 0.48 : 1.0;
+                const thermalStressMPa = cu.cte * deltaT * cu.modulusGPa * 1000 * ventReliefFactor;
+
+                const L_seg = 12e-6;
+                const deltaP_Pa = ((32 * fluid.mu * L_seg * state.velocityMs) / (D * D)) + (0.85 * state.branchRatio) * 0.5 * fluid.rho * state.velocityMs * state.velocityMs;
+                deltaP_kPa = (deltaP_Pa * (fluid.twoPhase ? 0.72 : 1.0)) / 1000;
+
+                dryoutRisk = fluid.twoPhase && heatFlux > 260 && state.wickUm < 100;
+                stressRisk = thermalStressMPa > 190 || (!state.reliefVents && deltaT > 55);
+
+                results = {
+                    cpu, fluid, cu, isAir, cfm: 0, dpPa: deltaP_Pa, Tj, margin, heatFlux, thermalStressMPa, deltaP_kPa, Re, Nu,
+                    status: (margin < 0 || dryoutRisk || stressRisk) ? 'THROTTLING' : (margin < 15 ? 'WARNING' : 'OPTIMAL'),
+                    dryoutRisk, stressRisk
+                };
+            }
+
             updateUI();
             if (state.viewMode === '3d') rebuildThreeScene();
         }
 
         function updateUI() {
-            const { cpu, cu, Tj, margin, heatFlux, thermalStressMPa, deltaP_kPa, Re, Nu, status, dryoutRisk, stressRisk } = results;
+            const { cpu, cu, isAir, cfm, dpPa, Tj, margin, heatFlux, thermalStressMPa, deltaP_kPa, Re, Nu, status, dryoutRisk, stressRisk } = results;
             el.cpuDieSize.textContent = `${cpu.dieSizeMm2} mm²`;
             el.cpuTDP.textContent = `${cpu.tdpW} W`;
             el.cpuTjMax.textContent = `${cpu.tjMaxC} °C`;
@@ -469,12 +570,26 @@
             el.valVelocity.textContent = `${state.velocityMs.toFixed(1)} m/s`;
             el.valTempIn.textContent = `${state.tempInC} °C`;
 
+            el.valFanRpm.textContent = `${state.fanRpm} RPM`;
+            el.valFinPitchMm.textContent = `${state.finPitchMm.toFixed(1)} mm`;
+            el.airCfmReadout.textContent = state.airMode === 'natural' ? 'Passive' : `~${cfm.toFixed(0)} CFM`;
+            el.modeBadge.textContent = isAir ? 'AIR FLOW' : 'LIQUID';
+            el.airControls.classList.toggle('hidden', !isAir);
+            el.fluidControlWrap.classList.toggle('opacity-60', isAir);
+
+            el.btnModeAir.className = isAir
+                ? 'py-1.5 rounded-lg text-xs font-mono bg-sky-500/25 text-sky-200 border border-sky-500/40 cursor-pointer'
+                : 'py-1.5 rounded-lg text-xs font-mono text-slate-400 hover:text-slate-200 cursor-pointer';
+            el.btnModeFluid.className = !isAir
+                ? 'py-1.5 rounded-lg text-xs font-mono bg-amber-500/25 text-amber-200 border border-amber-500/40 cursor-pointer'
+                : 'py-1.5 rounded-lg text-xs font-mono text-slate-400 hover:text-slate-200 cursor-pointer';
+
             const dfmLabel = stressRisk ? 'STRESS WARN' : (dryoutRisk ? 'DRY-OUT RISK' : (state.reliefVents ? 'VENTED SAFE' : 'UNVENTED'));
             el.dfmBadge.textContent = dfmLabel;
             el.dfmBadge.className = (stressRisk || dryoutRisk || !state.reliefVents)
                 ? 'text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30'
                 : 'text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-            el.dfmNote.textContent = `${cu.name} · Open cross-bar fins · ${state.reliefVents ? 'Dual relief + corner vent' : 'Vents OFF (risk)'}`;
+            el.dfmNote.textContent = `${cu.name} · ${isAir ? 'Air-cooled fin stack' : 'Open cross-bar fins'} · ${state.reliefVents ? 'Dual relief + corner vent' : 'Vents OFF'}`;
 
             el.statusBadge.textContent = status;
             el.statusBadge.className = status === 'OPTIMAL'
@@ -488,18 +603,21 @@
             el.metricRth.textContent = `${((Tj - state.tempInC) / cpu.tdpW).toFixed(3)} K/W`;
             el.metricFlux.textContent = `Flux: ${heatFlux.toFixed(1)} W/cm²`;
             el.metricStress.textContent = `${thermalStressMPa.toFixed(0)} MPa`;
-            el.metricDp.textContent = `ΔP: ${deltaP_kPa.toFixed(2)} kPa`;
+            el.metricDp.textContent = isAir ? `ΔP: ${dpPa.toFixed(1)} Pa` : `ΔP: ${deltaP_kPa.toFixed(2)} kPa`;
             el.metricNu.textContent = `Nu ${Nu.toFixed(2)}`;
-            el.metricRe.textContent = `Re ${Re.toFixed(4)}`;
+            el.metricRe.textContent = `Re ${Re.toFixed(isAir ? 0 : 4)}`;
+
             const mnt = SOCKET_MOUNTS[state.socketKey] || SOCKET_MOUNTS.universal_2010_2026;
             el.mountNote.textContent = `${mnt.name} · ${mnt.note}`;
-            el.regimeLabel.textContent = `${mnt.name.split(' ')[0]} · ${state.reliefVents ? 'Vented' : 'Unvented'}`;
+            el.regimeLabel.textContent = isAir
+                ? `Air Cooling (${state.airMode.replace('_', '-')}) · ${state.fanRpm} RPM`
+                : `${mnt.name.split(' ')[0]} · ${state.reliefVents ? 'Vented' : 'Unvented'}`;
         }
 
         // Three.js 3D Viewport
         const threeState = {
-            scene: null, camera: null, renderer: null, rootGroup: null, flowDots: [],
-            isDragging: false, prevX: 0, prevY: 0, theta: 0.72, phi: 0.95, radius: 13.5, enabled: false
+            scene: null, camera: null, renderer: null, rootGroup: null, flowDots: [], fans: [],
+            isDragging: false, prevX: 0, prevY: 0, theta: 0.72, phi: 0.95, radius: 14.5, enabled: false
         };
 
         function updateCameraPosition() {
@@ -510,7 +628,7 @@
                 r * Math.cos(threeState.phi),
                 r * Math.sin(threeState.phi) * Math.sin(threeState.theta)
             );
-            threeState.camera.lookAt(0, 1.5, 0);
+            threeState.camera.lookAt(0, 1.8, 0);
         }
 
         function initThreeScene() {
@@ -561,27 +679,65 @@
             });
             dom.addEventListener('wheel', e => {
                 e.preventDefault();
-                threeState.radius = Math.max(6, Math.min(26, threeState.radius + e.deltaY * 0.01));
+                threeState.radius = Math.max(6, Math.min(28, threeState.radius + e.deltaY * 0.01));
                 updateCameraPosition();
             }, { passive: false });
 
             rebuildThreeScene();
         }
 
+        function createFanMesh(size, colorHex = 0x1e293b) {
+            const fanGroup = new THREE.Group();
+            const frameMat = new THREE.MeshStandardMaterial({ color: colorHex, metalness: 0.4, roughness: 0.6, transparent: true, opacity: 0.55 });
+            const thickness = 0.35;
+            const half = size * 0.5;
+            const barT = 0.25;
+            const bars = [
+                [size, thickness, barT, 0, half],
+                [size, thickness, barT, 0, -half],
+                [barT, thickness, size, -half, 0],
+                [barT, thickness, size, half, 0]
+            ];
+            bars.forEach(([w, h, d, x, z]) => {
+                const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), frameMat);
+                m.position.set(x, 0, z);
+                fanGroup.add(m);
+            });
+
+            const rotor = new THREE.Group();
+            const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, thickness * 0.9, 16), new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.6, roughness: 0.3 }));
+            rotor.add(hub);
+
+            const bladeMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.3, roughness: 0.4, transparent: true, opacity: 0.85 });
+            const blades = 7;
+            for (let i = 0; i < blades; i++) {
+                const angle = (i / blades) * Math.PI * 2;
+                const blade = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.08, half * 0.72), bladeMat);
+                blade.position.set(Math.cos(angle) * half * 0.48, 0, Math.sin(angle) * half * 0.48);
+                blade.rotation.y = -angle + Math.PI / 2;
+                blade.rotation.x = 0.42;
+                rotor.add(blade);
+            }
+            fanGroup.add(rotor);
+            fanGroup.userData.rotor = rotor;
+            return fanGroup;
+        }
+
         function rebuildThreeScene() {
             if (!threeState.enabled || !threeState.rootGroup) return;
             while (threeState.rootGroup.children.length > 0) threeState.rootGroup.remove(threeState.rootGroup.children[0]);
             threeState.flowDots = [];
+            threeState.fans = [];
 
             const dieArea = results.cpu?.dieSizeMm2 || 625;
             const exactSideMm = Math.sqrt(dieArea);
             const scaleFactor = state.printScale / 1000;
-            // Viewport units mapped directly from exact mm * scaleFactor (1 unit ~ 4 mm at 1000x)
-            const dieW = Math.max(1.6, (exactSideMm * scaleFactor) / 4.0);
+            const dieW = Math.max(1.8, (exactSideMm * scaleFactor) / 4.0);
             const dieD = dieW;
             const isWire = state.renderStyle3D === 'wireframe';
             const isXray = state.renderStyle3D === 'xray';
             const isCutaway = state.renderStyle3D === 'cutaway';
+            const isAir = state.coolingMode === 'air';
 
             const peakNorm = Math.min(1, Math.max(0.12, ((results.Tj || 60) - state.tempInC) / 68));
             const baseHex = state.thermalColor3D ? tempToColor(peakNorm, 1).replace(/rgba?\(([^)]+)\)/, (_, v) => '#' + v.split(',').map(n => Number(n).toString(16).padStart(2, '0')).join('')) : '#c27849';
@@ -591,10 +747,11 @@
             threeState.rootGroup.add(baseMesh);
 
             const tiers = Math.min(state.layers, 10);
-            const tierH = 0.68;
-            const barT = Math.max(0.08, Math.min(0.24, 0.08 + (state.diameterNm / 500) * 0.16));
+            const tierH = isAir ? 0.78 : 0.68;
+            const barT = isAir
+                ? Math.max(0.06, Math.min(0.16, 0.06 + (state.finPitchMm / 6.0) * 0.1))
+                : Math.max(0.08, Math.min(0.24, 0.08 + (state.diameterNm / 500) * 0.16));
             const crossT = Math.max(0.06, barT * state.branchRatio);
-            const cols = 4, rows = 4;
 
             for (let t = 0; t < tiers; t++) {
                 const y = 0.55 + t * tierH;
@@ -602,61 +759,96 @@
                 const barHex = state.thermalColor3D ? tempToColor(heat, 1).replace(/rgba?\(([^)]+)\)/, (_, v) => '#' + v.split(',').map(n => Number(n).toString(16).padStart(2, '0')).join('')) : '#e08a55';
                 const barMat = new THREE.MeshStandardMaterial({ color: barHex, metalness: 0.86, roughness: 0.24, wireframe: isWire, transparent: isXray || isCutaway, opacity: isXray ? 0.4 : (isCutaway ? 0.78 : 0.95) });
 
-                for (let i = 0; i < cols; i++) {
-                    const pos = -dieW * 0.38 + (i / (cols - 1)) * dieW * 0.76;
-                    if (isCutaway && pos > dieW * 0.12 && t > 1) continue;
-                    const barX = new THREE.Mesh(new THREE.BoxGeometry(dieW * 0.9, barT, barT), barMat);
-                    barX.position.set(0, y, pos);
-                    threeState.rootGroup.add(barX);
-                    const barZ = new THREE.Mesh(new THREE.BoxGeometry(crossT, crossT, dieD * 0.9), barMat);
-                    barZ.position.set(pos, y, 0);
-                    threeState.rootGroup.add(barZ);
-                    for (let j = 0; j < rows; j++) {
-                        const zPos = -dieD * 0.38 + (j / (rows - 1)) * dieD * 0.76;
-                        const col = new THREE.Mesh(new THREE.BoxGeometry(crossT, tierH, crossT), barMat);
-                        col.position.set(pos, y + tierH * 0.5, zPos);
-                        threeState.rootGroup.add(col);
+                if (isAir) {
+                    // Vertical air-cooling fin plates + cross-bars
+                    const finCount = Math.max(5, Math.min(13, Math.round(dieW * 2.2 / Math.max(0.6, state.finPitchMm * 0.45))));
+                    for (let i = 0; i < finCount; i++) {
+                        const xPos = -dieW * 0.46 + (i / Math.max(1, finCount - 1)) * dieW * 0.92;
+                        if (isCutaway && xPos > dieW * 0.12 && t > 1) continue;
+                        const fin = new THREE.Mesh(new THREE.BoxGeometry(barT, tierH * 0.92, dieD * 1.15), barMat);
+                        fin.position.set(xPos, y + tierH * 0.46, 0);
+                        threeState.rootGroup.add(fin);
+                    }
+                } else {
+                    const cols = 4, rows = 4;
+                    for (let i = 0; i < cols; i++) {
+                        const pos = -dieW * 0.38 + (i / (cols - 1)) * dieW * 0.76;
+                        if (isCutaway && pos > dieW * 0.12 && t > 1) continue;
+                        const barX = new THREE.Mesh(new THREE.BoxGeometry(dieW * 0.9, barT, barT), barMat);
+                        barX.position.set(0, y, pos);
+                        threeState.rootGroup.add(barX);
+                        const barZ = new THREE.Mesh(new THREE.BoxGeometry(crossT, crossT, dieD * 0.9), barMat);
+                        barZ.position.set(pos, y, 0);
+                        threeState.rootGroup.add(barZ);
+                        for (let j = 0; j < rows; j++) {
+                            const zPos = -dieD * 0.38 + (j / (rows - 1)) * dieD * 0.76;
+                            const col = new THREE.Mesh(new THREE.BoxGeometry(crossT, tierH, crossT), barMat);
+                            col.position.set(pos, y + tierH * 0.5, zPos);
+                            threeState.rootGroup.add(col);
+                        }
                     }
                 }
             }
 
-            const lidMat = new THREE.MeshStandardMaterial({ color: 0xb87333, metalness: 0.88, roughness: 0.22, wireframe: isWire, transparent: true, opacity: isCutaway ? 0.16 : 0.35 });
-            const lid = new THREE.Mesh(new THREE.BoxGeometry(dieW, 0.28, dieD), lidMat);
-            lid.position.y = 0.55 + tiers * tierH + 0.14;
-            threeState.rootGroup.add(lid);
+            if (!isAir) {
+                const lidMat = new THREE.MeshStandardMaterial({ color: 0xb87333, metalness: 0.88, roughness: 0.22, wireframe: isWire, transparent: true, opacity: isCutaway ? 0.16 : 0.35 });
+                const lid = new THREE.Mesh(new THREE.BoxGeometry(dieW, 0.28, dieD), lidMat);
+                lid.position.y = 0.55 + tiers * tierH + 0.14;
+                threeState.rootGroup.add(lid);
+            }
 
             if (state.includeBracket) {
                 const dims = getExactDimensions();
                 const plateW = Math.max(dieW * 1.25, (dims.bracketW * scaleFactor) / 4.0);
                 const plateD = Math.max(dieD * 1.25, (dims.bracketD * scaleFactor) / 4.0);
                 const earMat = new THREE.MeshStandardMaterial({
-                    color: 0x64748b,
-                    metalness: 0.78,
-                    roughness: 0.32,
-                    wireframe: isWire,
-                    transparent: true,
-                    opacity: isCutaway ? 0.35 : 0.72
+                    color: 0x64748b, metalness: 0.78, roughness: 0.32, wireframe: isWire, transparent: true, opacity: isCutaway ? 0.35 : 0.72
                 });
                 const bracketMesh = new THREE.Mesh(new THREE.BoxGeometry(plateW, 0.26, plateD), earMat);
                 bracketMesh.position.set(0, -0.16, 0);
                 threeState.rootGroup.add(bracketMesh);
             }
+
             if (state.reliefVents) {
                 const collarMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.7, roughness: 0.3 });
                 const midY = 0.55 + tiers * tierH * 0.5;
                 [-1, 1].forEach(side => {
-                    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.7, 12), collarMat);
+                    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.6, 12), collarMat);
                     collar.rotation.z = Math.PI / 2;
-                    collar.position.set(side * (dieW * 0.5 + 0.25), midY, 0);
+                    collar.position.set(side * (dieW * 0.5 + 0.22), midY, 0);
                     threeState.rootGroup.add(collar);
                 });
             }
 
-            const dotGeo = new THREE.SphereGeometry(0.08, 6, 6);
-            const dotMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-            for (let i = 0; i < 32; i++) {
+            // 3D Air-cooling fans & streamlines
+            const stackTopY = 0.55 + tiers * tierH + 0.55;
+            if (isAir && state.showFan3D && state.airMode !== 'natural') {
+                const fanSize = Math.max(3.6, dieW * 1.35);
+                const fan1 = createFanMesh(fanSize, 0x0f172a);
+                fan1.position.set(0, stackTopY + 0.5, 0);
+                threeState.rootGroup.add(fan1);
+                threeState.fans.push(fan1);
+
+                if (state.airMode === 'push_pull') {
+                    const fan2 = createFanMesh(fanSize, 0x1e293b);
+                    fan2.position.set(0, -1.35, 0);
+                    threeState.rootGroup.add(fan2);
+                    threeState.fans.push(fan2);
+                }
+            }
+
+            const dotGeo = new THREE.SphereGeometry(isAir ? 0.095 : 0.08, 6, 6);
+            const dotMat = new THREE.MeshBasicMaterial({ color: isAir ? 0x7dd3fc : 0x38bdf8 });
+            for (let i = 0; i < 36; i++) {
                 const dot = new THREE.Mesh(dotGeo, dotMat);
-                dot.userData = { phase: Math.random(), x: (Math.random() - 0.5) * dieW * 0.78, y: 0.55 + (i % tiers) * tierH, spanZ: dieD * 0.82 };
+                dot.userData = {
+                    phase: Math.random(),
+                    x: (Math.random() - 0.5) * dieW * 0.88,
+                    y: isAir ? (0.6 + (i % tiers) * tierH * 0.85) : (0.55 + (i % tiers) * tierH),
+                    z: (Math.random() - 0.5) * dieD * 0.88,
+                    span: isAir ? (dieD * 1.45) : (dieD * 0.82),
+                    isAir
+                };
                 threeState.rootGroup.add(dot);
                 threeState.flowDots.push(dot);
             }
@@ -680,7 +872,10 @@
                 return;
             }
 
-            ctx.strokeStyle = '#d97706'; ctx.lineWidth = 4; ctx.strokeRect(pad, pad, boxW, boxH);
+            ctx.strokeStyle = state.coolingMode === 'air' ? '#38bdf8' : '#d97706';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(pad, pad, boxW, boxH);
+
             if (state.viewMode === 'cross') {
                 const tiers = Math.max(2, Math.min(10, state.layers));
                 const th = boxH / tiers;
@@ -690,26 +885,25 @@
                     ctx.fillRect(pad + 4, y + 2, boxW - 8, Math.max(4, th - 6));
                 }
             }
-            const gridN = Math.max(4, Math.min(12, state.layers + 2));
+
+            const gridN = Math.max(4, Math.min(14, state.layers + 4));
             for (let i = 1; i < gridN; i++) {
                 const x = pad + (i / gridN) * boxW;
-                const y = pad + (i / gridN) * boxH;
                 ctx.strokeStyle = tempToColor(peak * (1 - i / (gridN + 1)), 0.75);
-                ctx.lineWidth = Math.max(2, (state.diameterNm / 500) * 7);
+                ctx.lineWidth = Math.max(2, (state.finPitchMm / 6) * 6);
                 ctx.beginPath(); ctx.moveTo(x, pad); ctx.lineTo(x, pad + boxH); ctx.stroke();
-                ctx.lineWidth = Math.max(1.5, (state.diameterNm / 500) * 7 * state.branchRatio);
-                ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(pad + boxW, y); ctx.stroke();
             }
+
             if (state.isAnimating) {
                 particles.forEach(p => {
-                    p.x = (p.x + dt * p.speed * (state.velocityMs / 2.5) * 0.45) % 1;
-                    ctx.fillStyle = '#38bdf8';
+                    const speedScale = state.coolingMode === 'air' ? (state.fanRpm / 1800) * 0.65 : (state.velocityMs / 2.5) * 0.45;
+                    p.y = (p.y + dt * p.speed * Math.max(0.12, speedScale)) % 1;
+                    ctx.fillStyle = state.coolingMode === 'air' ? '#7dd3fc' : '#38bdf8';
                     ctx.beginPath(); ctx.arc(pad + p.x * boxW, pad + p.y * boxH, 3, 0, Math.PI * 2); ctx.fill();
                 });
             }
         }
 
-        // Valid OpenSCAD (no imperative loop reassignment, explicit clamp helper, open cross-bar fins)
         function getExactDimensions() {
             const cpu = CPU_PRESETS[state.cpuKey] || CPU_PRESETS.desktop_high;
             const mnt = SOCKET_MOUNTS[state.socketKey] || SOCKET_MOUNTS.universal_2010_2026;
@@ -726,11 +920,7 @@
         function generateOpenSCAD() {
             const { cpu, mnt, scaleFactor, dieMm, bracketW, bracketD, cutoutMm } = getExactDimensions();
             const sideMm = Number(dieMm.toFixed(3));
-            const rawBar = (state.diameterNm * 1e-6) * state.printScale;
-            const barW = Number(Math.max(0.4, Math.min(2.4, rawBar * scaleFactor)).toFixed(3));
-            const crossW = Number(Math.max(0.3, barW * state.branchRatio).toFixed(3));
-            const tierH = Number(Math.max(0.8, barW * 2.4).toFixed(3));
-            const ventGapMm = Number(((state.cavityUm / 1000) * scaleFactor).toFixed(3));
+            const finPitch = Number((state.finPitchMm * scaleFactor).toFixed(2));
             const bW = Number(bracketW.toFixed(2));
             const bD = Number(bracketD.toFixed(2));
             const cutMm = Number(cutoutMm.toFixed(2));
@@ -741,46 +931,28 @@
             const reliefFlag = state.reliefVents ? 'true' : 'false';
             const bracketFlag = state.includeBracket ? 'true' : 'false';
 
-            return `// NanoPipe CAD v3.6 — Exact 1x CPU-Fitted Vented Cross-Bar Cooler
+            return `// NanoPipe CAD v3.7 — Air-Cooled Vented Cross-Bar Cooler
+// Mode: ${state.coolingMode.toUpperCase()} (${state.airMode}, ${state.fanRpm} RPM, Fin Pitch ${state.finPitchMm} mm)
 // CPU: ${cpu.name} (${cpu.dieSizeMm2} mm² -> ${sideMm} mm exact side at ${state.printScale}x)
 // Socket Profile: ${mnt.name} (Spacing ${mnt.spacingX}x${mnt.spacingY} mm, Hole ${holeD} mm)
 DIE_MM = ${sideMm};
-WALL_MM = ${Number((1.4 * scaleFactor).toFixed(3))};
-BASE_MM = ${Number((1.8 * scaleFactor).toFixed(3))};
-LID_MM = ${Number((1.4 * scaleFactor).toFixed(3))};
-LAYERS = ${state.layers};
-BAR_W = ${barW};
-CROSS_W = ${crossW};
-TIER_H = ${tierH};
-VENT_GAP_MM = ${ventGapMm};
-CORE_H = LAYERS * TIER_H + VENT_GAP_MM;
+FIN_PITCH_MM = ${finPitch};
+FIN_THICK_MM = ${Number((0.45 * scaleFactor).toFixed(3))};
+FIN_H_MM = ${Number((state.layers * 3.2 * scaleFactor).toFixed(2))};
+BASE_MM = ${Number((2.2 * scaleFactor).toFixed(3))};
 RELIEF_HOLES = ${reliefFlag};
 INCLUDE_BRACKET = ${bracketFlag};
-GRID_N = 4;
-
-// Exact mounting hole centers for selected CPU socket [x, y, slot_x, slot_y, dia]
 MOUNT_SLOTS = [
     [-${hx}, -${hy}, ${state.socketKey === 'universal_2010_2026' ? 6.0 : 0.0}, ${state.socketKey === 'universal_2010_2026' ? 6.0 : 0.0}, ${holeD}],
     [${hx}, -${hy}, ${state.socketKey === 'universal_2010_2026' ? 6.0 : 0.0}, ${state.socketKey === 'universal_2010_2026' ? 6.0 : 0.0}, ${holeD}]
 ];
 
-module perimeter_frame(span_xy, h_z) {
-    difference() {
-        cube([span_xy, span_xy, h_z]);
-        translate([WALL_MM, WALL_MM, -0.1])
-            cube([span_xy - 2 * WALL_MM, span_xy - 2 * WALL_MM, h_z + 0.2]);
-    }
-}
-
-module crossbar_tier(z_base, span, step) {
-    for (i = [0 : GRID_N - 1]) {
-        p = WALL_MM + (i + 0.5) * step;
-        translate([WALL_MM, p - BAR_W / 2, z_base])
-            cube([span, BAR_W, BAR_W]);
-        translate([p - CROSS_W / 2, WALL_MM, z_base])
-            cube([CROSS_W, span, CROSS_W]);
-        translate([p - CROSS_W / 2, p - CROSS_W / 2, z_base])
-            cube([CROSS_W, CROSS_W, TIER_H]);
+module air_fin_stack() {
+    fin_count = max(4, floor(DIE_MM / FIN_PITCH_MM));
+    for (i = [0 : fin_count - 1]) {
+        x = i * FIN_PITCH_MM;
+        translate([x, 0, BASE_MM])
+            cube([FIN_THICK_MM, DIE_MM, FIN_H_MM]);
     }
 }
 
@@ -792,10 +964,8 @@ module universal_bracket_plate() {
     difference() {
         translate([-plate_w / 2, -plate_d / 2, 0])
             cube([plate_w, plate_d, plate_h]);
-        // Exact fitted relief cutout for CPU cooler body
         translate([- ${cutMm} / 2, - ${cutMm} / 2, -0.2])
             cube([${cutMm}, ${cutMm}, plate_h + 0.4]);
-        // Slotted mounting holes mirrored across all 4 quadrants for 2010–2026 chipsets
         for (m = MOUNT_SLOTS) {
             for (sx = [-1, 1]) {
                 for (sy = [-1, 1]) {
@@ -811,29 +981,18 @@ module universal_bracket_plate() {
     }
 }
 
-module one_piece_crossbar_chamber() {
-    span = DIE_MM - 2 * WALL_MM;
-    step = span / GRID_N;
-
+module air_cooler_assembly() {
     union() {
         difference() {
             union() {
                 cube([DIE_MM, DIE_MM, BASE_MM]);
-                translate([0, 0, BASE_MM + CORE_H])
-                    cube([DIE_MM, DIE_MM, LID_MM]);
-                translate([0, 0, BASE_MM])
-                    perimeter_frame(DIE_MM, CORE_H);
-                for (l = [0 : LAYERS - 1]) {
-                    crossbar_tier(BASE_MM + l * TIER_H, span, step);
-                }
+                air_fin_stack();
             }
             if (RELIEF_HOLES) {
-                translate([-0.2, DIE_MM / 2, BASE_MM + CORE_H / 2])
-                    rotate([0, 90, 0]) cylinder(h = WALL_MM + 0.6, d = 1.6, $fn = 20);
-                translate([DIE_MM + 0.2, DIE_MM / 2, BASE_MM + CORE_H / 2])
-                    rotate([0, -90, 0]) cylinder(h = WALL_MM + 0.6, d = 1.6, $fn = 20);
-                translate([DIE_MM * 0.88, DIE_MM * 0.88, BASE_MM + CORE_H - 0.2])
-                    cylinder(h = LID_MM + 0.6, d = 1.2, $fn = 20);
+                translate([-0.2, DIE_MM / 2, BASE_MM * 0.6])
+                    rotate([0, 90, 0]) cylinder(h = 2.0, d = 1.6, $fn = 20);
+                translate([DIE_MM + 0.2, DIE_MM / 2, BASE_MM * 0.6])
+                    rotate([0, -90, 0]) cylinder(h = 2.0, d = 1.6, $fn = 20);
             }
         }
         if (INCLUDE_BRACKET) {
@@ -843,7 +1002,7 @@ module one_piece_crossbar_chamber() {
     }
 }
 
-one_piece_crossbar_chamber();`;
+air_cooler_assembly();`;
         }
 
         function downloadBlob(data, filename, mime) {
@@ -867,13 +1026,29 @@ one_piece_crossbar_chamber();`;
         }
 
         function bindEvents() {
+            el.btnModeAir.addEventListener('click', () => {
+                state.coolingMode = 'air';
+                state.coolantKey = 'air';
+                el.coolantSelect.value = 'air';
+                calculatePhysics();
+            });
+            el.btnModeFluid.addEventListener('click', () => {
+                state.coolingMode = 'fluid';
+                if (state.coolantKey === 'air') state.coolantKey = 'water';
+                el.coolantSelect.value = state.coolantKey;
+                calculatePhysics();
+            });
+
             const map = [
                 ['cpuSelect', 'change', v => { state.cpuKey = v; const preset = CPU_PRESETS[v]; if (preset?.defaultSocket && SOCKET_MOUNTS[preset.defaultSocket]) { state.socketKey = preset.defaultSocket; el.socketSelect.value = preset.defaultSocket; } }],
+                ['airModeSelect', 'change', v => state.airMode = v],
+                ['sliderFanRpm', 'input', v => state.fanRpm = Number(v)],
+                ['sliderFinPitchMm', 'input', v => state.finPitchMm = Number(v)],
                 ['sliderDiameter', 'input', v => state.diameterNm = Number(v)],
                 ['sliderPitch', 'input', v => state.pitchNm = Number(v)],
                 ['sliderBranchRatio', 'input', v => state.branchRatio = Number(v)],
                 ['sliderLayers', 'input', v => state.layers = Number(v)],
-                ['coolantSelect', 'change', v => state.coolantKey = v],
+                ['coolantSelect', 'change', v => { state.coolantKey = v; state.coolingMode = v === 'air' ? 'air' : 'fluid'; }],
                 ['copperGradeSelect', 'change', v => state.copperGrade = v],
                 ['sliderWickUm', 'input', v => state.wickUm = Number(v)],
                 ['sliderCavityUm', 'input', v => state.cavityUm = Number(v)],
@@ -882,6 +1057,7 @@ one_piece_crossbar_chamber();`;
                 ['stlScaleSelect', 'change', v => state.printScale = Number(v)],
             ];
             map.forEach(([id, ev, fn]) => el[id].addEventListener(ev, e => { fn(e.target.value); calculatePhysics(); }));
+            el.chkShowFan3D.addEventListener('change', e => { state.showFan3D = e.target.checked; calculatePhysics(); });
             el.chkReliefVents.addEventListener('change', e => { state.reliefVents = e.target.checked; calculatePhysics(); });
             el.socketSelect.addEventListener('change', e => { state.socketKey = e.target.value; calculatePhysics(); });
             el.chkBracket.addEventListener('change', e => { state.includeBracket = e.target.checked; calculatePhysics(); });
@@ -892,18 +1068,20 @@ one_piece_crossbar_chamber();`;
             });
             el.btnReset.addEventListener('click', () => {
                 Object.assign(state, {
+                    coolingMode: 'air', airMode: 'forced_fan', fanRpm: 1800, finPitchMm: 2.2, showFan3D: true,
                     cpuKey: 'desktop_high', diameterNm: 150, pitchNm: 450, branchRatio: 0.7,
-                    layers: 6, coolantKey: 'water', copperGrade: 'c11000', wickUm: 120,
-                    cavityUm: 350, velocityMs: 2.5, tempInC: 25, reliefVents: true,
+                    layers: 6, coolantKey: 'air', copperGrade: 'c11000', wickUm: 120,
+                    cavityUm: 350, velocityMs: 3.8, tempInC: 25, reliefVents: true,
                     socketKey: 'universal_2010_2026', includeBracket: true
                 });
-                el.cpuSelect.value = 'desktop_high'; el.coolantSelect.value = 'water';
-                el.copperGradeSelect.value = 'c11000'; el.socketSelect.value = 'universal_2010_2026';
+                el.cpuSelect.value = 'desktop_high'; el.coolantSelect.value = 'air';
+                el.airModeSelect.value = 'forced_fan'; el.sliderFanRpm.value = 1800; el.sliderFinPitchMm.value = 2.2;
+                el.chkShowFan3D.checked = true; el.copperGradeSelect.value = 'c11000'; el.socketSelect.value = 'universal_2010_2026';
                 el.sliderDiameter.value = 150; el.sliderPitch.value = 450; el.sliderBranchRatio.value = 0.7;
                 el.sliderLayers.value = 6; el.sliderWickUm.value = 120; el.sliderCavityUm.value = 350;
-                el.sliderVelocity.value = 2.5; el.sliderTempIn.value = 25;
+                el.sliderVelocity.value = 3.8; el.sliderTempIn.value = 25;
                 el.chkReliefVents.checked = true; el.chkBracket.checked = true;
-                calculatePhysics(); showToast('Reset to defaults');
+                calculatePhysics(); showToast('Reset to Air Cooling defaults');
             });
 
             document.querySelectorAll('.view-tab').forEach(btn => {
@@ -931,15 +1109,15 @@ one_piece_crossbar_chamber();`;
             el.btnStyleWire.addEventListener('click', () => setStyle('wireframe', el.btnStyleWire));
             el.btnStyleCutaway.addEventListener('click', () => setStyle('cutaway', el.btnStyleCutaway));
             el.btnToggleThermal3D.addEventListener('click', () => { state.thermalColor3D = !state.thermalColor3D; el.btnToggleThermal3D.textContent = `Thermal: ${state.thermalColor3D ? 'ON' : 'OFF'}`; rebuildThreeScene(); });
-            el.btnResetCam.addEventListener('click', () => { threeState.theta = 0.72; threeState.phi = 0.95; threeState.radius = 13.5; updateCameraPosition(); });
+            el.btnResetCam.addEventListener('click', () => { threeState.theta = 0.72; threeState.phi = 0.95; threeState.radius = 14.5; updateCameraPosition(); });
 
             el.btnOpenScad.addEventListener('click', () => { el.scadCode.textContent = generateOpenSCAD(); el.scadModal.classList.remove('hidden'); el.scadModal.classList.add('flex'); });
             el.btnCloseScad.addEventListener('click', () => { el.scadModal.classList.add('hidden'); el.scadModal.classList.remove('flex'); });
             el.btnCopyScad.addEventListener('click', () => copyText(el.scadCode.textContent, 'Copied OpenSCAD'));
-            el.btnDownloadScad.addEventListener('click', () => downloadBlob(generateOpenSCAD(), 'nanopipe_crossbar_1x_v36.scad', 'text/plain'));
+            el.btnDownloadScad.addEventListener('click', () => downloadBlob(generateOpenSCAD(), 'nanopipe_air_cooler_v37.scad', 'text/plain'));
             el.btnCopyJson.addEventListener('click', () => copyText(JSON.stringify({ state, results }, null, 2), 'Copied JSON'));
             el.btnDownloadCsv.addEventListener('click', () => {
-                downloadBlob(`metric,value\nTj_C,${results.Tj.toFixed(2)}\nstress_MPa,${results.thermalStressMPa.toFixed(1)}\nvented,${state.reliefVents}`, 'nanopipe_1x_v36.csv', 'text/csv');
+                downloadBlob(`metric,value\nmode,${state.coolingMode}\nTj_C,${results.Tj.toFixed(2)}\nstress_MPa,${results.thermalStressMPa.toFixed(1)}\ndp_Pa,${results.dpPa.toFixed(2)}`, 'nanopipe_air_v37.csv', 'text/csv');
                 showToast('Exported CSV');
             });
             window.addEventListener('resize', resizeCanvas);
@@ -951,9 +1129,19 @@ one_piece_crossbar_chamber();`;
             lastTime = now;
             if (state.viewMode === '3d' && threeState.enabled && threeState.renderer) {
                 if (state.isAnimating) {
+                    const fanSpin = (state.fanRpm / 1800) * 14 * dt;
+                    threeState.fans.forEach(fan => {
+                        if (fan.userData.rotor) fan.userData.rotor.rotation.y += fanSpin;
+                    });
                     threeState.flowDots.forEach(dot => {
-                        dot.userData.phase = (dot.userData.phase + dt * (state.velocityMs / 2.5) * 0.45) % 1;
-                        dot.position.set(dot.userData.x, dot.userData.y, -dot.userData.spanZ / 2 + dot.userData.phase * dot.userData.spanZ);
+                        if (dot.userData.isAir) {
+                            const speed = state.airMode === 'natural' ? 0.15 : Math.max(0.25, (state.fanRpm / 1800) * 0.9);
+                            dot.userData.phase = (dot.userData.phase + dt * speed) % 1;
+                            dot.position.set(dot.userData.x, dot.userData.y, -dot.userData.span / 2 + dot.userData.phase * dot.userData.span);
+                        } else {
+                            dot.userData.phase = (dot.userData.phase + dt * (state.velocityMs / 2.5) * 0.45) % 1;
+                            dot.position.set(dot.userData.x, dot.userData.y, -dot.userData.span / 2 + dot.userData.phase * dot.userData.span);
+                        }
                     });
                 }
                 threeState.renderer.render(threeState.scene, threeState.camera);
