@@ -1,0 +1,2008 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NanoPipe CAD — Parametric Nano-Scale T-Pipe Array CPU Cooling</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono for engineering readouts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e2e',
+                            900: '#0f172a',
+                            950: '#080c16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Three.js CDN for interactive 3D CAD Viewport (graceful fallback if offline) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        /* Custom sleek scrollbars and range sliders for engineering CAD feel */
+        body {
+            background-color: #080c16;
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        /* Custom Range Input */
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 5px;
+            border-radius: 9999px;
+            background: #1e293b;
+            outline: none;
+            border: 1px solid #334155;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0f172a;
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.55);
+            transition: transform 0.12s ease, background-color 0.12s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.18);
+            background: #7dd3fc;
+        }
+        input[type=range]::-moz-range-thumb {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0f172a;
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.55);
+        }
+
+        .cad-panel {
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(51, 65, 85, 0.7);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+        }
+        .blueprint-bg {
+            background-color: #060a12;
+            background-image:
+                linear-gradient(to right, rgba(30, 58, 95, 0.18) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(30, 58, 95, 0.18) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Navigation / CAD Header -->
+    <header class="border-b border-slate-800/90 bg-slate-950/90 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
+                    <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M12 6v12M8 18h8M4 10v8m16-8v8" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-sm sm:text-base font-bold tracking-tight text-slate-100 leading-tight">
+                        NanoPipe <span class="text-sky-400 font-mono font-semibold">CAD</span>
+                    </h1>
+                    <p class="text-[11px] text-slate-400 font-mono">Parametric Nano-Scale T-Pipe Array Thermal Simulator v2.4</p>
+                </div>
+            </div>
+
+            <!-- Action Buttons (Export / Copy Specs) -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="btnOpenScadDrawer" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600/90 hover:bg-indigo-500 text-xs font-medium text-white flex items-center gap-1.5 shadow-md shadow-indigo-600/20 transition cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                    </svg>
+                    .SCAD Code
+                </button>
+                <button id="btnExportSCAD" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-indigo-300 flex items-center gap-1.5 transition cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    .SCAD
+                </button>
+                <button id="btnExportSTL" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-medium text-white flex items-center gap-1.5 shadow-md shadow-emerald-600/20 transition cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                    </svg>
+                    Download .STL
+                </button>
+                <button id="btnCopySpecs" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 flex items-center gap-1.5 transition cursor-pointer">
+                    <svg class="w-3.5 h-3.5 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    </svg>
+                    Copy JSON
+                </button>
+                <button id="btnExportCSV" type="button" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-medium text-white flex items-center gap-1.5 shadow-md shadow-sky-600/20 transition cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    Export CSV
+                </button>
+                <button id="btnExportJSON" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 flex items-center gap-1.5 transition cursor-pointer">
+                    <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    JSON
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace Grid -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- Left Sidebar: CPU Selector & Parametric Controls -->
+        <aside class="lg:col-span-4 xl:col-span-3 flex flex-col gap-4">
+
+            <!-- 1. CPU Architecture Selector -->
+            <section class="cad-panel rounded-2xl p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                        CPU Architecture Preset
+                    </h2>
+                </div>
+                <select id="cpuPreset" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500/50 cursor-pointer">
+                    <option value="desktop_high">Desktop High-TDP (Core i9 / Ryzen 9 — 250W)</option>
+                    <option value="desktop_gaming">Gaming / Mainstream Desktop (125W)</option>
+                    <option value="mobile_ultra">Mobile / Ultrabook (28W)</option>
+                    <option value="server_dc">Server / Data Center (Xeon / EPYC — 400W)</option>
+                    <option value="arm_soc">ARM / SoC (M-series — 40W)</option>
+                    <option value="ai_hpc">AI / HPC Accelerator (700W)</option>
+                </select>
+
+                <!-- CPU Specs Readout Pills -->
+                <div class="grid grid-cols-3 gap-2 mt-3">
+                    <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-2 text-center">
+                        <div class="text-[10px] text-slate-400 uppercase font-medium">Die Size</div>
+                        <div id="cpuDieSize" class="text-xs font-mono font-semibold text-slate-100 mt-0.5">257 mm²</div>
+                    </div>
+                    <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-2 text-center">
+                        <div class="text-[10px] text-slate-400 uppercase font-medium">TDP</div>
+                        <div id="cpuTDP" class="text-xs font-mono font-semibold text-amber-400 mt-0.5">250 W</div>
+                    </div>
+                    <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-2 text-center">
+                        <div class="text-[10px] text-slate-400 uppercase font-medium">Tj Max</div>
+                        <div id="cpuTjMax" class="text-xs font-mono font-semibold text-rose-400 mt-0.5">100 °C</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. Parametric Controls -->
+            <section class="cad-panel rounded-2xl p-4 flex flex-col gap-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
+                        Parametric Array Controls
+                    </h2>
+                    <button id="btnReset" type="button" class="text-[11px] font-mono text-sky-400 hover:text-sky-300 transition cursor-pointer">Reset</button>
+                </div>
+
+                <!-- Inner Diameter -->
+                <div class="space-y-1.5">
+                    <div class="flex justify-between text-xs">
+                        <label for="sliderDiameter" class="text-slate-300 font-medium">T-Pipe Inner Diameter</label>
+                        <span id="valDiameter" class="font-mono text-sky-400 font-semibold">150 nm</span>
+                    </div>
+                    <input type="range" id="sliderDiameter" min="10" max="500" step="5" value="150">
+                    <div class="flex justify-between text-[10px] font-mono text-slate-500">
+                        <span>10 nm</span><span>500 nm</span>
+                    </div>
+                </div>
+
+                <!-- Array Pitch / Spacing -->
+                <div class="space-y-1.5">
+                    <div class="flex justify-between text-xs">
+                        <label for="sliderPitch" class="text-slate-300 font-medium">Array Pitch / Spacing</label>
+                        <span id="valPitch" class="font-mono text-sky-400 font-semibold">450 nm</span>
+                    </div>
+                    <input type="range" id="sliderPitch" min="50" max="1500" step="10" value="450">
+                    <div class="flex justify-between text-[10px] font-mono text-slate-500">
+                        <span>50 nm</span><span>1500 nm</span>
+                    </div>
+                </div>
+
+                <!-- T-Junction Branch Ratio -->
+                <div class="space-y-1.5">
+                    <div class="flex justify-between text-xs">
+                        <label for="sliderBranchRatio" class="text-slate-300 font-medium">T-Junction Branch Ratio</label>
+                        <span id="valBranchRatio" class="font-mono text-sky-400 font-semibold">0.70</span>
+                    </div>
+                    <input type="range" id="sliderBranchRatio" min="0.25" max="1.25" step="0.05" value="0.70">
+                    <div class="flex justify-between text-[10px] font-mono text-slate-500">
+                        <span>0.25</span><span>1.25</span>
+                    </div>
+                </div>
+
+                <!-- Stacked Array Layers -->
+                <div class="space-y-1.5">
+                    <div class="flex justify-between text-xs">
+                        <label for="sliderLayers" class="text-slate-300 font-medium">Stacked Array Layers</label>
+                        <span id="valLayers" class="font-mono text-sky-400 font-semibold">6 tiers</span>
+                    </div>
+                    <input type="range" id="sliderLayers" min="1" max="16" step="1" value="6">
+                    <div class="flex justify-between text-[10px] font-mono text-slate-500">
+                        <span>1 tier</span><span>16 tiers</span>
+                    </div>
+                </div>
+
+                <!-- Coolant Fluid Type -->
+                <div class="space-y-1.5">
+                    <label for="coolantSelect" class="text-xs text-slate-300 font-medium block">Coolant Fluid</label>
+                    <select id="coolantSelect" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500/50 cursor-pointer">
+                        <option value="water">Deionized Water</option>
+                        <option value="nanofluid">Nanofluid Al₂O₃ (3% vol)</option>
+                        <option value="liquid_metal">Liquid Metal GaIn</option>
+                        <option value="fluorinert">Dielectric Fluorinert (FC-72)</option>
+                        <option value="sco2">Supercritical CO₂</option>
+                    </select>
+                </div>
+
+                <!-- Inlet Flow Velocity -->
+                <div class="space-y-1.5">
+                    <div class="flex justify-between text-xs">
+                        <label for="sliderVelocity" class="text-slate-300 font-medium">Inlet Flow Velocity</label>
+                        <span id="valVelocity" class="font-mono text-sky-400 font-semibold">2.5 m/s</span>
+                    </div>
+                    <input type="range" id="sliderVelocity" min="0.2" max="10.0" step="0.1" value="2.5">
+                    <div class="flex justify-between text-[10px] font-mono text-slate-500">
+                        <span>0.2 m/s</span><span>10.0 m/s</span>
+                    </div>
+                </div>
+
+                <!-- Inlet / Ambient Temperature -->
+                <div class="space-y-1.5">
+                    <div class="flex justify-between text-xs">
+                        <label for="sliderTempIn" class="text-slate-300 font-medium">Inlet / Ambient Temp</label>
+                        <span id="valTempIn" class="font-mono text-amber-400 font-semibold">25 °C</span>
+                    </div>
+                    <input type="range" id="sliderTempIn" min="5" max="60" step="1" value="25">
+                    <div class="flex justify-between text-[10px] font-mono text-slate-500">
+                        <span>5 °C</span><span>60 °C</span>
+                    </div>
+                </div>
+
+                <hr class="border-slate-800/80">
+
+                <!-- CAD Export / Print Scale Settings -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-indigo-300">OpenSCAD &amp; STL Export</span>
+                        <span id="stlStatsPill" class="text-[10px] font-mono text-emerald-400">~0 tris</span>
+                    </div>
+
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs">
+                            <label for="selectPrintScale" class="text-slate-300 font-medium">Print / CAD Scale</label>
+                            <span id="valPrintScale" class="font-mono text-indigo-300 font-semibold">1000× (µm→mm)</span>
+                        </div>
+                        <select id="selectPrintScale" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 cursor-pointer">
+                            <option value="1">1× (True Nano-Scale mm)</option>
+                            <option value="1000" selected>1,000× (Sub-mm Inspection)</option>
+                            <option value="10000">10,000× (3D Print Demo)</option>
+                            <option value="50000">50,000× (Desktop Model)</option>
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-[11px]">
+                                <label for="sliderFn" class="text-slate-400">$fn Res</label>
+                                <span id="valFn" class="font-mono text-slate-200">16</span>
+                            </div>
+                            <input type="range" id="sliderFn" min="8" max="36" step="2" value="16">
+                        </div>
+                        <div class="flex items-end">
+                            <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer select-none pb-0.5">
+                                <input type="checkbox" id="chkStlFrame" checked class="rounded border-slate-600 bg-slate-900 text-sky-500 focus:ring-sky-500">
+                                Manifold Frame
+                            </label>
+                        </div>
+                    </div>
+                    <div id="stlBBoxReadout" class="text-[10px] font-mono text-slate-400 bg-slate-950/70 border border-slate-800/80 rounded-lg px-2.5 py-1.5">
+                        BBox: —
+                    </div>
+                </div>
+            </section>
+        </aside>
+
+        <!-- Right Main Area: Interactive Canvas + Physics Dashboard -->
+        <div class="lg:col-span-8 xl:col-span-9 flex flex-col gap-5">
+
+            <!-- 3. Interactive CAD Canvas Card -->
+            <section class="cad-panel rounded-2xl p-4 flex flex-col gap-3">
+                <!-- View Mode Toggle Bar -->
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
+                        <button type="button" data-view="3d" class="view-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-sky-600 text-white shadow transition cursor-pointer">
+                            3D Viewport
+                        </button>
+                        <button type="button" data-view="topdown" class="view-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition cursor-pointer">
+                            Top-Down Array
+                        </button>
+                        <button type="button" data-view="cross" class="view-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition cursor-pointer">
+                            Cross-Section T-Junction
+                        </button>
+                        <button type="button" data-view="heatmap" class="view-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition cursor-pointer">
+                            Thermal Heatmap
+                        </button>
+                    </div>
+
+                    <!-- 3D Render Style Controls (shown when 3D Viewport active) -->
+                    <div id="threeControls" class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" id="btnStyleSolid" class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-slate-800 text-sky-300 border border-sky-500/40 cursor-pointer">Solid</button>
+                        <button type="button" id="btnStyleXray" class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-slate-900 text-slate-400 border border-slate-700 cursor-pointer">X-Ray</button>
+                        <button type="button" id="btnStyleWire" class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-slate-900 text-slate-400 border border-slate-700 cursor-pointer">Wireframe</button>
+                        <button type="button" id="btnStyleCutaway" class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-slate-900 text-slate-400 border border-slate-700 cursor-pointer">Cutaway</button>
+                        <button type="button" id="btnToggleThermal3D" class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-amber-500/15 text-amber-300 border border-amber-500/40 cursor-pointer">Thermal: ON</button>
+                        <button type="button" id="btnResetCam" class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800 cursor-pointer">Reset Cam</button>
+                    </div>
+
+                    <!-- Temperature Gradient Legend -->
+                    <div class="flex items-center gap-2 text-[11px] font-mono text-slate-400">
+                        <span id="legendMin">25°C</span>
+                        <div class="w-28 h-2.5 rounded-full" style="background: linear-gradient(90deg, #0ea5e9 0%, #22c55e 35%, #eab308 70%, #ef4444 100%);"></div>
+                        <span id="legendMax">78°C</span>
+                    </div>
+                </div>
+
+                <!-- Canvas Container -->
+                <div id="canvasContainer" class="relative w-full h-[390px] sm:h-[460px] rounded-xl overflow-hidden border border-slate-800 blueprint-bg">
+                    <canvas id="cadCanvas" class="w-full h-full block"></canvas>
+                    <div id="threeHost" class="absolute inset-0 w-full h-full hidden"></div>
+
+                    <!-- Floating CAD Overlay Readout -->
+                    <div class="absolute top-3 left-3 pointer-events-none bg-slate-950/80 backdrop-blur border border-slate-700/70 rounded-lg px-2.5 py-1.5 text-[10px] font-mono text-slate-300 flex flex-col gap-0.5 z-10">
+                        <div id="overlayViewTitle" class="text-sky-400 font-semibold">VIEW: 3D T-PIPE ARRAY VIEWPORT</div>
+                        <div id="overlayGeom">D: 150nm | P: 450nm | Ratio: 0.70 | Tiers: 6</div>
+                        <div id="overlayHint" class="text-slate-500">Drag: Orbit · Scroll: Zoom · Right-Drag: Pan</div>
+                    </div>
+
+                    <!-- Floating Pause/Play Simulation Button -->
+                    <button id="btnToggleAnim" type="button" class="absolute bottom-3 right-3 z-10 px-2.5 py-1 rounded-lg bg-slate-950/85 hover:bg-slate-800 border border-slate-700 text-[11px] font-mono text-slate-200 flex items-center gap-1.5 transition cursor-pointer">
+                        <span id="animDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span id="animLabel">LIVE</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 4. Real-Time Thermal & Hydraulic Physics Dashboard -->
+            <section class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3.5">
+
+                <!-- Peak Junction Temperature -->
+                <div class="cad-panel rounded-2xl p-4 col-span-2 sm:col-span-1 flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Peak Junction</span>
+                        <span id="statusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                            OPTIMAL
+                        </span>
+                    </div>
+                    <div class="mt-2">
+                        <div class="flex items-baseline gap-1">
+                            <span id="metricTj" class="text-2xl sm:text-3xl font-mono font-bold text-slate-100">58.4</span>
+                            <span class="text-sm font-mono text-slate-400">°C</span>
+                        </div>
+                        <div id="metricMargin" class="text-[11px] font-mono text-emerald-400/90 mt-1">41.6°C headroom</div>
+                    </div>
+                </div>
+
+                <!-- Effective Thermal Resistance -->
+                <div class="cad-panel rounded-2xl p-4 flex flex-col justify-between">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Thermal Resist.</span>
+                    <div class="mt-2">
+                        <div class="flex items-baseline gap-1">
+                            <span id="metricRth" class="text-2xl font-mono font-bold text-sky-400">0.134</span>
+                            <span class="text-xs font-mono text-slate-400">K/W</span>
+                        </div>
+                        <div class="text-[11px] font-mono text-slate-500 mt-1">Total R<sub>th,j-in</sub></div>
+                    </div>
+                </div>
+
+                <!-- Heat Transfer & Heat Flux -->
+                <div class="cad-panel rounded-2xl p-4 flex flex-col justify-between">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Heat Flux (q″)</span>
+                    <div class="mt-2">
+                        <div class="flex items-baseline gap-1">
+                            <span id="metricFlux" class="text-2xl font-mono font-bold text-amber-400">97.3</span>
+                            <span class="text-xs font-mono text-slate-400">W/cm²</span>
+                        </div>
+                        <div id="metricQdot" class="text-[11px] font-mono text-slate-400 mt-1">250.0 W total</div>
+                    </div>
+                </div>
+
+                <!-- Pressure Drop & Pumping Power -->
+                <div class="cad-panel rounded-2xl p-4 flex flex-col justify-between">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Pressure Drop</span>
+                    <div class="mt-2">
+                        <div class="flex items-baseline gap-1">
+                            <span id="metricDeltaP" class="text-2xl font-mono font-bold text-indigo-400">42.8</span>
+                            <span class="text-xs font-mono text-slate-400">kPa</span>
+                        </div>
+                        <div id="metricPumpPower" class="text-[11px] font-mono text-slate-400 mt-1">18.4 mW pump</div>
+                    </div>
+                </div>
+
+                <!-- Nusselt & Reynolds Numbers -->
+                <div class="cad-panel rounded-2xl p-4 flex flex-col justify-between">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Nu / Re Regime</span>
+                    <div class="mt-2">
+                        <div class="flex items-baseline gap-2 font-mono">
+                            <span class="text-xs text-slate-400">Nu</span>
+                            <span id="metricNu" class="text-lg font-bold text-emerald-400">4.36</span>
+                            <span class="text-xs text-slate-400">Re</span>
+                            <span id="metricRe" class="text-lg font-bold text-sky-400">0.42</span>
+                        </div>
+                        <div id="metricRegime" class="text-[11px] font-mono text-slate-400 mt-1">Slip / Nano-Laminar</div>
+                    </div>
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <!-- OpenSCAD Code Inspector Drawer / Modal -->
+    <div id="scadDrawer" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="cad-panel w-full max-w-4xl max-h-[86vh] rounded-2xl flex flex-col overflow-hidden border border-indigo-500/40">
+            <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-3 bg-slate-950">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-indigo-400"></span>
+                    <h3 class="text-sm font-mono font-semibold text-slate-100">Parametric OpenSCAD Generator (.scad)</h3>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="btnCopyScad" type="button" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono text-sky-300 border border-slate-700 cursor-pointer">Copy .SCAD</button>
+                    <button id="btnDownloadScadModal" type="button" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-mono text-white cursor-pointer">Download .SCAD</button>
+                    <button id="btnCloseScadDrawer" type="button" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-xs font-mono text-slate-400 border border-slate-700 cursor-pointer">✕</button>
+                </div>
+            </div>
+            <pre id="scadCodePreview" class="flex-1 overflow-auto p-4 text-xs font-mono text-emerald-300 bg-[#050811] leading-relaxed select-all"></pre>
+        </div>
+    </div>
+
+    <!-- Non-blocking Toast Notification (replaces alert) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-16 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 border border-sky-500/50 text-slate-100 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 text-xs font-mono">
+            <svg class="w-4 h-4 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            <span id="toastMsg">Specs copied to clipboard!</span>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * NanoPipe CAD — Parametric Nano-Scale T-Pipe Array CPU Cooling Simulator
+         * Models micro/nano-scale laminar convective heat transfer, Hagen-Poiseuille
+         * pressure drop, T-junction mixing enhancement, and real-time particle visualization.
+         */
+
+        // 1. CPU Architecture Presets
+        const CPU_PRESETS = {
+            desktop_high: {
+                name: 'Desktop High-TDP (Core i9 / Ryzen 9)',
+                dieSizeMm2: 257,
+                tdpW: 250,
+                tjMaxC: 100
+            },
+            desktop_gaming: {
+                name: 'Gaming / Mainstream Desktop',
+                dieSizeMm2: 215,
+                tdpW: 125,
+                tjMaxC: 95
+            },
+            mobile_ultra: {
+                name: 'Mobile / Ultrabook',
+                dieSizeMm2: 145,
+                tdpW: 28,
+                tjMaxC: 100
+            },
+            server_dc: {
+                name: 'Server / Data Center (Xeon / EPYC)',
+                dieSizeMm2: 750,
+                tdpW: 400,
+                tjMaxC: 95
+            },
+            arm_soc: {
+                name: 'ARM / SoC (M-series)',
+                dieSizeMm2: 185,
+                tdpW: 40,
+                tjMaxC: 105
+            },
+            ai_hpc: {
+                name: 'AI / HPC Accelerator',
+                dieSizeMm2: 814,
+                tdpW: 700,
+                tjMaxC: 90
+            }
+        };
+
+        // 2. Coolant Fluid Thermophysical Properties (approx. @ 300-320K)
+        const COOLANTS = {
+            water: {
+                name: 'Deionized Water',
+                rho: 997,       // kg/m³
+                mu: 0.00089,    // Pa·s
+                k: 0.607,       // W/m·K
+                cp: 4184        // J/kg·K
+            },
+            nanofluid: {
+                name: 'Nanofluid Al₂O₃ (3% vol)',
+                rho: 1086,
+                mu: 0.00105,
+                k: 0.72,
+                cp: 3920
+            },
+            liquid_metal: {
+                name: 'Liquid Metal GaIn',
+                rho: 6280,
+                mu: 0.00199,
+                k: 16.5,
+                cp: 365
+            },
+            fluorinert: {
+                name: 'Dielectric Fluorinert (FC-72)',
+                rho: 1680,
+                mu: 0.00064,
+                k: 0.057,
+                cp: 1100
+            },
+            sco2: {
+                name: 'Supercritical CO₂',
+                rho: 650,
+                mu: 0.00005,
+                k: 0.075,
+                cp: 2100
+            }
+        };
+
+        // Application State
+        const state = {
+            cpuKey: 'desktop_high',
+            diameterNm: 150,
+            pitchNm: 450,
+            branchRatio: 0.70,
+            layers: 6,
+            coolantKey: 'water',
+            velocityMs: 2.5,
+            tempInC: 25,
+            viewMode: '3d', // '3d' | 'topdown' | 'cross' | 'heatmap'
+            isAnimating: true,
+            // 3D & CAD Export options
+            renderStyle3D: 'solid', // 'solid' | 'xray' | 'wireframe' | 'cutaway'
+            thermalColor3D: true,
+            printScale: 1000,
+            scadFn: 16,
+            stlFrame: true
+        };
+
+        // Latest calculated physics results
+        let results = {};
+        let lastStlStats = { triangles: 0, bbox: '—' };
+
+        // DOM References
+        const el = {
+            cpuPreset: document.getElementById('cpuPreset'),
+            cpuDieSize: document.getElementById('cpuDieSize'),
+            cpuTDP: document.getElementById('cpuTDP'),
+            cpuTjMax: document.getElementById('cpuTjMax'),
+            sliderDiameter: document.getElementById('sliderDiameter'),
+            sliderPitch: document.getElementById('sliderPitch'),
+            sliderBranchRatio: document.getElementById('sliderBranchRatio'),
+            sliderLayers: document.getElementById('sliderLayers'),
+            coolantSelect: document.getElementById('coolantSelect'),
+            sliderVelocity: document.getElementById('sliderVelocity'),
+            sliderTempIn: document.getElementById('sliderTempIn'),
+            valDiameter: document.getElementById('valDiameter'),
+            valPitch: document.getElementById('valPitch'),
+            valBranchRatio: document.getElementById('valBranchRatio'),
+            valLayers: document.getElementById('valLayers'),
+            valVelocity: document.getElementById('valVelocity'),
+            valTempIn: document.getElementById('valTempIn'),
+            selectPrintScale: document.getElementById('selectPrintScale'),
+            valPrintScale: document.getElementById('valPrintScale'),
+            sliderFn: document.getElementById('sliderFn'),
+            valFn: document.getElementById('valFn'),
+            chkStlFrame: document.getElementById('chkStlFrame'),
+            stlStatsPill: document.getElementById('stlStatsPill'),
+            stlBBoxReadout: document.getElementById('stlBBoxReadout'),
+            threeControls: document.getElementById('threeControls'),
+            threeHost: document.getElementById('threeHost'),
+            overlayHint: document.getElementById('overlayHint'),
+            scadDrawer: document.getElementById('scadDrawer'),
+            scadCodePreview: document.getElementById('scadCodePreview'),
+            btnOpenScadDrawer: document.getElementById('btnOpenScadDrawer'),
+            btnCloseScadDrawer: document.getElementById('btnCloseScadDrawer'),
+            btnCopyScad: document.getElementById('btnCopyScad'),
+            btnDownloadScadModal: document.getElementById('btnDownloadScadModal'),
+            btnExportSCAD: document.getElementById('btnExportSCAD'),
+            btnExportSTL: document.getElementById('btnExportSTL'),
+            btnStyleSolid: document.getElementById('btnStyleSolid'),
+            btnStyleXray: document.getElementById('btnStyleXray'),
+            btnStyleWire: document.getElementById('btnStyleWire'),
+            btnStyleCutaway: document.getElementById('btnStyleCutaway'),
+            btnToggleThermal3D: document.getElementById('btnToggleThermal3D'),
+            btnResetCam: document.getElementById('btnResetCam'),
+            metricTj: document.getElementById('metricTj'),
+            metricMargin: document.getElementById('metricMargin'),
+            statusBadge: document.getElementById('statusBadge'),
+            metricRth: document.getElementById('metricRth'),
+            metricFlux: document.getElementById('metricFlux'),
+            metricQdot: document.getElementById('metricQdot'),
+            metricDeltaP: document.getElementById('metricDeltaP'),
+            metricPumpPower: document.getElementById('metricPumpPower'),
+            metricRe: document.getElementById('metricRe'),
+            metricNu: document.getElementById('metricNu'),
+            metricRegime: document.getElementById('metricRegime'),
+            legendMin: document.getElementById('legendMin'),
+            legendMax: document.getElementById('legendMax'),
+            overlayViewTitle: document.getElementById('overlayViewTitle'),
+            overlayGeom: document.getElementById('overlayGeom'),
+            canvas: document.getElementById('cadCanvas'),
+            canvasContainer: document.getElementById('canvasContainer'),
+            btnToggleAnim: document.getElementById('btnToggleAnim'),
+            animDot: document.getElementById('animDot'),
+            animLabel: document.getElementById('animLabel'),
+            btnReset: document.getElementById('btnReset'),
+            btnCopySpecs: document.getElementById('btnCopySpecs'),
+            btnExportCSV: document.getElementById('btnExportCSV'),
+            btnExportJSON: document.getElementById('btnExportJSON'),
+            toast: document.getElementById('toast'),
+            toastMsg: document.getElementById('toastMsg')
+        };
+
+        const ctx = el.canvas.getContext('2d');
+
+        // 2D Canvas flow particles (used by Top-Down & Cross-Section views)
+        const particles = [];
+        function initParticles(count = 140) {
+            particles.length = 0;
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random(),
+                    row: i % 10,
+                    phase: Math.random() * Math.PI * 2,
+                    speedOffset: 0.65 + Math.random() * 0.75
+                });
+            }
+        }
+
+        // =====================================================================
+        // THREE.JS 3D VIEWPORT ENGINE (with Orbit/Zoom/Pan & Fallback)
+        // =====================================================================
+        const threeState = {
+            enabled: typeof window.THREE !== 'undefined',
+            scene: null,
+            camera: null,
+            renderer: null,
+            rootGroup: null,
+            particlePoints: null,
+            particleVelocities: null,
+            theta: 0.72,
+            phi: 0.98,
+            radius: 18,
+            target: new THREE.Vector3(0, 1.2, 0),
+            isDragging: false,
+            dragMode: 'orbit', // 'orbit' | 'pan'
+            lastX: 0,
+            lastY: 0
+        };
+
+        function updateCameraPosition() {
+            if (!threeState.camera) return;
+            const sinPhi = Math.sin(threeState.phi);
+            const x = threeState.target.x + threeState.radius * sinPhi * Math.sin(threeState.theta);
+            const y = threeState.target.y + threeState.radius * Math.cos(threeState.phi);
+            const z = threeState.target.z + threeState.radius * sinPhi * Math.cos(threeState.theta);
+            threeState.camera.position.set(x, y, z);
+            threeState.camera.lookAt(threeState.target);
+        }
+
+        function initThreeViewport() {
+            if (!threeState.enabled) return;
+            try {
+                const rect = el.canvasContainer.getBoundingClientRect();
+                const scene = new THREE.Scene();
+                scene.background = new THREE.Color(0x060a12);
+
+                const camera = new THREE.PerspectiveCamera(42, Math.max(1, rect.width) / Math.max(1, rect.height), 0.1, 200);
+                const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+                renderer.setSize(Math.max(1, rect.width), Math.max(1, rect.height));
+
+                el.threeHost.innerHTML = '';
+                el.threeHost.appendChild(renderer.domElement);
+
+                // Lighting
+                const ambient = new THREE.AmbientLight(0x94a3b8, 0.75);
+                scene.add(ambient);
+                const keyLight = new THREE.DirectionalLight(0xffffff, 0.95);
+                keyLight.position.set(14, 22, 16);
+                scene.add(keyLight);
+                const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.55);
+                rimLight.position.set(-14, 8, -12);
+                scene.add(rimLight);
+
+                // Grid helper
+                const grid = new THREE.GridHelper(24, 24, 0x1e3a5f, 0x0f1c2e);
+                grid.position.y = -0.35;
+                scene.add(grid);
+
+                const rootGroup = new THREE.Group();
+                scene.add(rootGroup);
+
+                threeState.scene = scene;
+                threeState.camera = camera;
+                threeState.renderer = renderer;
+                threeState.rootGroup = rootGroup;
+                updateCameraPosition();
+
+                // Pointer Orbit / Zoom / Pan
+                const dom = renderer.domElement;
+                dom.addEventListener('contextmenu', (e) => e.preventDefault());
+                dom.addEventListener('mousedown', (e) => {
+                    threeState.isDragging = true;
+                    threeState.dragMode = (e.button === 2 || e.shiftKey) ? 'pan' : 'orbit';
+                    threeState.lastX = e.clientX;
+                    threeState.lastY = e.clientY;
+                });
+                window.addEventListener('mouseup', () => { threeState.isDragging = false; });
+                window.addEventListener('mousemove', (e) => {
+                    if (!threeState.isDragging) return;
+                    const dx = e.clientX - threeState.lastX;
+                    const dy = e.clientY - threeState.lastY;
+                    threeState.lastX = e.clientX;
+                    threeState.lastY = e.clientY;
+
+                    if (threeState.dragMode === 'orbit') {
+                        threeState.theta -= dx * 0.008;
+                        threeState.phi = Math.max(0.15, Math.min(Math.PI - 0.15, threeState.phi - dy * 0.008));
+                    } else {
+                        const panScale = threeState.radius * 0.0018;
+                        threeState.target.x -= dx * panScale;
+                        threeState.target.y += dy * panScale;
+                    }
+                    updateCameraPosition();
+                });
+                dom.addEventListener('wheel', (e) => {
+                    e.preventDefault();
+                    threeState.radius = Math.max(5, Math.min(45, threeState.radius + e.deltaY * 0.012));
+                    updateCameraPosition();
+                }, { passive: false });
+
+                rebuildThreeGeometry();
+            } catch (err) {
+                threeState.enabled = false;
+                showToast('WebGL unavailable — using 3D Canvas fallback');
+            }
+        }
+
+        function disposeGroup(group) {
+            while (group.children.length > 0) {
+                const child = group.children[0];
+                group.remove(child);
+                if (child.geometry) child.geometry.dispose();
+                if (child.material) {
+                    if (Array.isArray(child.material)) child.material.forEach(m => m.dispose());
+                    else child.material.dispose();
+                }
+            }
+        }
+
+        function rebuildThreeGeometry() {
+            if (!threeState.enabled || !threeState.rootGroup) return;
+            disposeGroup(threeState.rootGroup);
+
+            const cpu = results.cpu || CPU_PRESETS[state.cpuKey];
+            const aspect = Math.sqrt(cpu.dieSizeMm2 / 257);
+            const dieW = Math.max(5.5, Math.min(11.5, 8.2 * aspect));
+            const dieD = Math.max(5.5, Math.min(11.5, 8.2 * aspect));
+
+            const style = state.renderStyle3D;
+            const isWire = style === 'wireframe';
+            const isXray = style === 'xray';
+            const isCutaway = style === 'cutaway';
+
+            const peakNorm = Math.min(1, Math.max(0.12, ((results.Tj || 60) - state.tempInC) / 68));
+            const baseColorHex = state.thermalColor3D ? tempToColor(peakNorm, 1).replace(/rgba?\(([^)]+)\)/, (_, v) => {
+                const [r, g, b] = v.split(',').map(Number);
+                return '#' + [r, g, b].map(n => n.toString(16).padStart(2, '0')).join('');
+            }) : '#334155';
+
+            // 1. CPU IHS / Die Baseplate
+            const baseMat = new THREE.MeshStandardMaterial({
+                color: new THREE.Color(baseColorHex),
+                metalness: 0.45,
+                roughness: 0.35,
+                wireframe: isWire,
+                transparent: isXray,
+                opacity: isXray ? 0.35 : 1.0
+            });
+            const baseMesh = new THREE.Mesh(new THREE.BoxGeometry(dieW, 0.65, dieD), baseMat);
+            baseMesh.position.y = 0;
+            threeState.rootGroup.add(baseMesh);
+
+            // 2. Stacked Nano-Scale T-Pipe Array Tiers
+            const tiers = Math.min(state.layers, 12);
+            const tierSpacing = 0.72;
+            const diamNorm = 0.14 + ((state.diameterNm - 10) / 490) * 0.36;
+            const branchRadius = diamNorm * state.branchRatio;
+            const pitchNorm = (state.pitchNm - 50) / 1450;
+            const cols = Math.max(2, Math.min(7, Math.round(7 - pitchNorm * 4.5)));
+            const rows = Math.max(2, Math.min(5, Math.round(5 - pitchNorm * 2.5)));
+
+            for (let t = 0; t < tiers; t++) {
+                const y = 0.65 + t * tierSpacing;
+                const heatFrac = (1 - t / Math.max(1, tiers)) * peakNorm;
+                const pipeColor = state.thermalColor3D
+                    ? new THREE.Color(tempToColor(heatFrac, 1).replace(/rgba?\(([^)]+)\)/, (_, v) => {
+                        const [r, g, b] = v.split(',').map(Number);
+                        return '#' + [r, g, b].map(n => n.toString(16).padStart(2, '0')).join('');
+                    }))
+                    : new THREE.Color(0x38bdf8);
+
+                const pipeMat = new THREE.MeshStandardMaterial({
+                    color: pipeColor,
+                    metalness: 0.3,
+                    roughness: 0.25,
+                    wireframe: isWire,
+                    transparent: isXray || isCutaway,
+                    opacity: isXray ? 0.42 : (isCutaway ? 0.78 : 0.94)
+                });
+
+                for (let r = 0; r < rows; r++) {
+                    const z = -dieD * 0.38 + (r / Math.max(1, rows - 1)) * (dieD * 0.76);
+                    // Cutaway hides front-half pipes for interior inspection
+                    if (isCutaway && z > dieD * 0.12 && t > 1) continue;
+
+                    // Main horizontal header cylinder
+                    const mainGeo = new THREE.CylinderGeometry(diamNorm, diamNorm, dieW * 0.88, Math.max(8, Math.min(18, state.scadFn)));
+                    mainGeo.rotateZ(Math.PI / 2);
+                    const mainMesh = new THREE.Mesh(mainGeo, pipeMat);
+                    mainMesh.position.set(0, y, z);
+                    threeState.rootGroup.add(mainMesh);
+
+                    // T-junction vertical branch risers
+                    for (let c = 0; c < cols; c++) {
+                        const x = -dieW * 0.38 + (c / Math.max(1, cols - 1)) * (dieW * 0.76);
+                        const branchGeo = new THREE.CylinderGeometry(branchRadius, branchRadius, tierSpacing * 0.95, Math.max(6, Math.min(14, state.scadFn)));
+                        const branchMesh = new THREE.Mesh(branchGeo, pipeMat);
+                        branchMesh.position.set(x, y, z);
+                        threeState.rootGroup.add(branchMesh);
+                    }
+                }
+            }
+
+            // 3. Animated 3D Thermal Flow Particles
+            const pCount = 260;
+            const positions = new Float32Array(pCount * 3);
+            const colors = new Float32Array(pCount * 3);
+            const velocities = new Float32Array(pCount);
+
+            for (let i = 0; i < pCount; i++) {
+                const frac = Math.random();
+                const tierIdx = i % tiers;
+                const rowIdx = Math.floor(Math.random() * rows);
+                positions[i * 3] = (frac - 0.5) * dieW * 0.86;
+                positions[i * 3 + 1] = 0.65 + tierIdx * tierSpacing;
+                positions[i * 3 + 2] = -dieD * 0.38 + (rowIdx / Math.max(1, rows - 1)) * (dieD * 0.76);
+                velocities[i] = 0.7 + Math.random() * 0.6;
+
+                const c = new THREE.Color(tempToColor(frac * peakNorm, 1).replace(/rgba?\(([^)]+)\)/, (_, v) => {
+                    const [r, g, b] = v.split(',').map(Number);
+                    return '#' + [r, g, b].map(n => n.toString(16).padStart(2, '0')).join('');
+                }));
+                colors[i * 3] = c.r;
+                colors[i * 3 + 1] = c.g;
+                colors[i * 3 + 2] = c.b;
+            }
+
+            const pGeo = new THREE.BufferGeometry();
+            pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            pGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+            const pMat = new THREE.PointsMaterial({ size: 0.22, vertexColors: true, transparent: true, opacity: 0.92 });
+            const points = new THREE.Points(pGeo, pMat);
+            threeState.rootGroup.add(points);
+
+            threeState.particlePoints = points;
+            threeState.particleVelocities = velocities;
+            threeState.dieBounds = { dieW, dieD, tiers, tierSpacing };
+        }
+
+        function animateThreeViewport() {
+            if (!threeState.enabled || !threeState.renderer || state.viewMode !== '3d') return;
+            if (state.isAnimating && threeState.particlePoints && threeState.dieBounds) {
+                const posAttr = threeState.particlePoints.geometry.getAttribute('position');
+                const { dieW } = threeState.dieBounds;
+                const halfW = dieW * 0.43;
+                const step = (0.04 + state.velocityMs * 0.015);
+                for (let i = 0; i < posAttr.count; i++) {
+                    let x = posAttr.getX(i) + step * threeState.particleVelocities[i];
+                    if (x > halfW) x = -halfW;
+                    posAttr.setX(i, x);
+                }
+                posAttr.needsUpdate = true;
+            }
+            threeState.renderer.render(threeState.scene, threeState.camera);
+        }
+
+        // =====================================================================
+        // PARAMETRIC OpenSCAD (.scad) GENERATOR
+        // =====================================================================
+        function generateOpenSCAD() {
+            const cpu = results.cpu || CPU_PRESETS[state.cpuKey];
+            const sideMm = Math.sqrt(cpu.dieSizeMm2).toFixed(2);
+            const scale = state.printScale;
+            const fn = state.scadFn;
+
+            return `// =========================================================================
+// NanoPipe CAD — Parametric Nano-Scale T-Pipe Array CPU Cooling Block
+// Generated: ${new Date().toISOString()}
+// CPU Preset: ${cpu.name} (${cpu.tdpW}W TDP, TjMax ${cpu.tjMaxC}C)
+// =========================================================================
+
+/* [CAD & Print Parameters] */
+PRINT_SCALE       = ${scale};         // Scale multiplier (1 = true nano-scale mm)
+$fn               = ${fn};              // Cylinder / junction resolution
+
+/* [CPU Die Footprint (mm)] */
+DIE_WIDTH_MM      = ${sideMm};
+DIE_DEPTH_MM      = ${sideMm};
+BASE_THICKNESS_MM = 1.6;
+
+/* [Nano-Scale T-Pipe Array Parameters] */
+PIPE_DIAM_NM      = ${state.diameterNm};          // Inner diameter of main T-pipe (nm)
+ARRAY_PITCH_NM    = ${state.pitchNm};          // Center-to-center pitch (nm)
+BRANCH_RATIO      = ${state.branchRatio.toFixed(2)};         // T-junction branch / main diameter ratio
+STACKED_LAYERS    = ${state.layers};            // Number of stacked T-pipe tiers
+INCLUDE_FRAME     = ${state.stlFrame ? 'true' : 'false'};        // Manifold perimeter frame
+
+// Normalized CAD dimensions (scaled by PRINT_SCALE for OpenSCAD/slicer)
+pipe_d    = max(0.25, (PIPE_DIAM_NM * 1e-6) * PRINT_SCALE);
+pitch_d   = max(pipe_d * 1.6, (ARRAY_PITCH_NM * 1e-6) * PRINT_SCALE);
+branch_d  = pipe_d * BRANCH_RATIO;
+tier_h    = pipe_d * 2.4;
+
+module cpu_baseplate() {
+    color("#334155")
+    cube([DIE_WIDTH_MM, DIE_DEPTH_MM, BASE_THICKNESS_MM], center=false);
+}
+
+module t_pipe_unit(len_x, tier_z) {
+    // Main horizontal header
+    translate([0, 0, tier_z])
+        rotate([0, 90, 0])
+            cylinder(h=len_x, d=pipe_d, center=true);
+    // Vertical T-junction branch riser
+    translate([0, 0, tier_z])
+        cylinder(h=tier_h * 0.9, d=branch_d, center=true);
+}
+
+module t_pipe_array() {
+    cols = max(2, min(8, floor(DIE_WIDTH_MM / max(1.2, pitch_d * 0.45))));
+    rows = max(2, min(6, floor(DIE_DEPTH_MM / max(1.2, pitch_d * 0.45))));
+    margin = 1.2;
+    span_x = DIE_WIDTH_MM - margin * 2;
+    span_y = DIE_DEPTH_MM - margin * 2;
+
+    for (t = [0 : STACKED_LAYERS - 1]) {
+        z_pos = BASE_THICKNESS_MM + (t + 0.5) * tier_h;
+        for (r = [0 : rows - 1]) {
+            y_pos = margin + (rows > 1 ? r * span_y / (rows - 1) : span_y / 2);
+            // Main horizontal T-pipe run
+            translate([DIE_WIDTH_MM / 2, y_pos, z_pos])
+                rotate([0, 90, 0])
+                    cylinder(h=span_x, d=pipe_d, center=true);
+            // Vertical branch junctions along run
+            for (c = [0 : cols - 1]) {
+                x_pos = margin + (cols > 1 ? c * span_x / (cols - 1) : span_x / 2);
+                translate([x_pos, y_pos, z_pos])
+                    cylinder(h=tier_h * 0.92, d=branch_d, center=true);
+            }
+        }
+    }
+}
+
+module manifold_frame() {
+    if (INCLUDE_FRAME) {
+        wall = 0.8;
+        total_h = BASE_THICKNESS_MM + STACKED_LAYERS * tier_h;
+        difference() {
+            cube([DIE_WIDTH_MM, DIE_DEPTH_MM, total_h]);
+            translate([wall, wall, BASE_THICKNESS_MM])
+                cube([DIE_WIDTH_MM - wall * 2, DIE_DEPTH_MM - wall * 2, total_h]);
+        }
+    }
+}
+
+union() {
+    cpu_baseplate();
+    t_pipe_array();
+    manifold_frame();
+}
+`;
+        }
+
+        // =====================================================================
+        // PROCEDURAL BINARY STL (.stl) EXPORTER (Watertight Box/Cylinder Tris)
+        // =====================================================================
+        function buildBinarySTL() {
+            const cpu = results.cpu || CPU_PRESETS[state.cpuKey];
+            const sideMm = Math.sqrt(cpu.dieSizeMm2);
+            const scaleFactor = state.printScale / 1000; // normalized CAD mm units
+            const dieW = sideMm * Math.min(1.5, Math.max(0.25, scaleFactor * 0.35));
+            const dieD = dieW;
+            const baseH = 1.6;
+
+            const tris = [];
+            let minX = Infinity, minY = Infinity, minZ = Infinity;
+            let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+
+            function trackBounds(x, y, z) {
+                if (x < minX) minX = x;
+                if (y < minY) minY = y;
+                if (z < minZ) minZ = z;
+                if (x > maxX) maxX = x;
+                if (y > maxY) maxY = y;
+                if (z > maxZ) maxZ = z;
+            }
+
+            function pushTri(a, b, c) {
+                const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+                const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+                let nx = uy * vz - uz * vy;
+                let ny = uz * vx - ux * vz;
+                let nz = ux * vy - uy * vx;
+                const len = Math.hypot(nx, ny, nz) || 1;
+                nx /= len; ny /= len; nz /= len;
+                tris.push([nx, ny, nz, a, b, c]);
+                [a, b, c].forEach(p => trackBounds(p[0], p[1], p[2]));
+            }
+
+            function addBox(x0, y0, z0, x1, y1, z1) {
+                const v000 = [x0, y0, z0], v100 = [x1, y0, z0], v110 = [x1, y1, z0], v010 = [x0, y1, z0];
+                const v001 = [x0, y0, z1], v101 = [x1, y0, z1], v111 = [x1, y1, z1], v011 = [x0, y1, z1];
+                // Bottom (-Z), Top (+Z), Front (-Y), Back (+Y), Left (-X), Right (+X)
+                pushTri(v000, v010, v110); pushTri(v000, v110, v100);
+                pushTri(v001, v101, v111); pushTri(v001, v111, v011);
+                pushTri(v000, v100, v101); pushTri(v000, v101, v001);
+                pushTri(v010, v011, v111); pushTri(v010, v111, v110);
+                pushTri(v000, v001, v011); pushTri(v000, v011, v010);
+                pushTri(v100, v110, v111); pushTri(v100, v111, v101);
+            }
+
+            function addCylinderX(cx, cy, cz, length, radius, segs) {
+                const halfL = length / 2;
+                for (let i = 0; i < segs; i++) {
+                    const a0 = (i / segs) * Math.PI * 2;
+                    const a1 = ((i + 1) / segs) * Math.PI * 2;
+                    const y0 = cy + Math.cos(a0) * radius, z0 = cz + Math.sin(a0) * radius;
+                    const y1 = cy + Math.cos(a1) * radius, z1 = cz + Math.sin(a1) * radius;
+                    pushTri([cx - halfL, y0, z0], [cx + halfL, y0, z0], [cx + halfL, y1, z1]);
+                    pushTri([cx - halfL, y0, z0], [cx + halfL, y1, z1], [cx - halfL, y1, z1]);
+                }
+            }
+
+            function addCylinderZ(cx, cy, z0, z1, radius, segs) {
+                for (let i = 0; i < segs; i++) {
+                    const a0 = (i / segs) * Math.PI * 2;
+                    const a1 = ((i + 1) / segs) * Math.PI * 2;
+                    const x0 = cx + Math.cos(a0) * radius, y0 = cy + Math.sin(a0) * radius;
+                    const x1 = cx + Math.cos(a1) * radius, y1 = cy + Math.sin(a1) * radius;
+                    pushTri([x0, y0, z0], [x1, y1, z0], [x1, y1, z1]);
+                    pushTri([x0, y0, z0], [x1, y1, z1], [x0, y0, z1]);
+                }
+            }
+
+            // Baseplate
+            addBox(0, 0, 0, dieW, dieD, baseH);
+
+            // T-Pipe Array
+            const tiers = Math.min(state.layers, 10);
+            const diamNorm = 0.25 + ((state.diameterNm - 10) / 490) * 0.65;
+            const branchR = diamNorm * state.branchRatio;
+            const tierH = diamNorm * 2.5;
+            const pitchNorm = (state.pitchNm - 50) / 1450;
+            const cols = Math.max(2, Math.min(6, Math.round(6 - pitchNorm * 3.5)));
+            const rows = Math.max(2, Math.min(5, Math.round(5 - pitchNorm * 2.5)));
+            const segs = Math.max(6, Math.min(20, state.scadFn));
+            const margin = dieW * 0.08;
+            const span = dieW - margin * 2;
+
+            for (let t = 0; t < tiers; t++) {
+                const z = baseH + (t + 0.5) * tierH;
+                for (let r = 0; r < rows; r++) {
+                    const y = margin + (rows > 1 ? r * span / (rows - 1) : span / 2);
+                    addCylinderX(dieW / 2, y, z, span, diamNorm, segs);
+                    for (let c = 0; c < cols; c++) {
+                        const x = margin + (cols > 1 ? c * span / (cols - 1) : span / 2);
+                        addCylinderZ(x, y, z - tierH * 0.45, z + tierH * 0.45, branchR, segs);
+                    }
+                }
+            }
+
+            // Optional manifold perimeter frame
+            if (state.stlFrame) {
+                const wall = Math.max(0.5, dieW * 0.04);
+                const topZ = baseH + tiers * tierH;
+                addBox(0, 0, baseH, dieW, wall, topZ);
+                addBox(0, dieD - wall, baseH, dieW, dieD, topZ);
+                addBox(0, wall, baseH, wall, dieD - wall, topZ);
+                addBox(dieW - wall, wall, baseH, dieW, dieD - wall, topZ);
+            }
+
+            // Assemble Binary STL ArrayBuffer (80-byte header + uint32 count + 50 bytes/tri)
+            const buffer = new ArrayBuffer(84 + tris.length * 50);
+            const view = new DataView(buffer);
+            const headerStr = 'NanoPipe CAD Binary STL - Parametric T-Pipe Array';
+            for (let i = 0; i < Math.min(80, headerStr.length); i++) {
+                view.setUint8(i, headerStr.charCodeAt(i));
+            }
+            view.setUint32(80, tris.length, true);
+
+            let offset = 84;
+            for (let i = 0; i < tris.length; i++) {
+                const [nx, ny, nz, a, b, c] = tris[i];
+                view.setFloat32(offset, nx, true);
+                view.setFloat32(offset + 4, ny, true);
+                view.setFloat32(offset + 8, nz, true);
+                view.setFloat32(offset + 12, a[0], true);
+                view.setFloat32(offset + 16, a[1], true);
+                view.setFloat32(offset + 20, a[2], true);
+                view.setFloat32(offset + 24, b[0], true);
+                view.setFloat32(offset + 28, b[1], true);
+                view.setFloat32(offset + 32, b[2], true);
+                view.setFloat32(offset + 36, c[0], true);
+                view.setFloat32(offset + 40, c[1], true);
+                view.setFloat32(offset + 44, c[2], true);
+                view.setUint16(offset + 48, 0, true);
+                offset += 50;
+            }
+
+            const bboxText = `${(maxX - minX).toFixed(1)} × ${(maxY - minY).toFixed(1)} × ${(maxZ - minZ).toFixed(1)} mm`;
+            lastStlStats = { triangles: tris.length, bbox: bboxText };
+            return buffer;
+        }
+
+        // =====================================================================
+        // 3D CANVAS FALLBACK (Isometric when WebGL/Three.js unavailable)
+        // =====================================================================
+        function drawIsometricFallback3D(w, h) {
+            const cx = w / 2;
+            const cy = h * 0.66;
+            const size = Math.min(w, h) * 0.34;
+            const tiers = Math.min(state.layers, 8);
+            const peakNorm = Math.min(1, Math.max(0.15, ((results.Tj || 60) - state.tempInC) / 68));
+
+            function iso(x, y, z) {
+                return [cx + (x - y) * 0.86, cy + (x + y) * 0.42 - z];
+            }
+
+            // Baseplate
+            const p0 = iso(-size, -size, 0), p1 = iso(size, -size, 0), p2 = iso(size, size, 0), p3 = iso(-size, size, 0);
+            ctx.fillStyle = tempToColor(peakNorm * 0.85, 0.55);
+            ctx.strokeStyle = '#94a3b8';
+            ctx.beginPath();
+            ctx.moveTo(...p0); ctx.lineTo(...p1); ctx.lineTo(...p2); ctx.lineTo(...p3); ctx.closePath();
+            ctx.fill(); ctx.stroke();
+
+            // Tiers
+            for (let t = 0; t < tiers; t++) {
+                const z = 14 + t * 18;
+                const a = iso(-size * 0.85, 0, z);
+                const b = iso(size * 0.85, 0, z);
+                ctx.strokeStyle = tempToColor((1 - t / tiers) * peakNorm, 0.9);
+                ctx.lineWidth = 3 + (state.diameterNm / 500) * 6;
+                ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke();
+            }
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '600 11px JetBrains Mono, monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('ISOMETRIC 3D FALLBACK (WebGL unavailable)', cx, h - 18);
+        }
+
+        // Helper: Show non-blocking toast message
+        function showToast(msg) {
+            el.toastMsg.textContent = msg;
+            el.toast.classList.remove('translate-y-16', 'opacity-0');
+            setTimeout(() => {
+                el.toast.classList.add('translate-y-16', 'opacity-0');
+            }, 2400);
+        }
+
+        // Helper: Temperature (0..1 normalized) to RGB color (blue -> cyan -> green -> yellow -> red)
+        function tempToColor(tNorm, alpha = 1) {
+            const t = Math.max(0, Math.min(1, tNorm));
+            let r, g, b;
+            if (t < 0.25) {
+                const f = t / 0.25;
+                r = 14 + (6 - 14) * f;
+                g = 165 + (182 - 165) * f;
+                b = 233 + (212 - 233) * f;
+            } else if (t < 0.5) {
+                const f = (t - 0.25) / 0.25;
+                r = 6 + (34 - 6) * f;
+                g = 182 + (197 - 182) * f;
+                b = 212 + (94 - 212) * f;
+            } else if (t < 0.75) {
+                const f = (t - 0.5) / 0.25;
+                r = 34 + (234 - 34) * f;
+                g = 197 + (179 - 197) * f;
+                b = 94 + (8 - 94) * f;
+            } else {
+                const f = (t - 0.75) / 0.25;
+                r = 234 + (239 - 234) * f;
+                g = 179 + (68 - 179) * f;
+                b = 8 + (68 - 8) * f;
+            }
+            return `rgba(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)}, ${alpha})`;
+        }
+
+        // 3. Physics Calculation Engine
+        function calculatePhysics() {
+            const cpu = CPU_PRESETS[state.cpuKey];
+            const fluid = COOLANTS[state.coolantKey];
+
+            // Ensure pitch is always physically larger than diameter
+            const effectivePitchNm = Math.max(state.pitchNm, state.diameterNm + 20);
+            const D = state.diameterNm * 1e-9; // meters
+            const P = effectivePitchNm * 1e-9; // meters
+            const dieAreaM2 = cpu.dieSizeMm2 * 1e-6;
+            const dieAreaCm2 = cpu.dieSizeMm2 * 1e-2;
+            const L_die = Math.sqrt(dieAreaM2); // characteristic square die length (m)
+
+            // Number of parallel T-pipe channels across die width * stacked layers
+            const numChannelsPerLayer = Math.max(1, L_die / P);
+            const totalChannels = numChannelsPerLayer * state.layers;
+
+            // Cross-sectional area of a single circular nano-pipe
+            const A_pipe = Math.PI * Math.pow(D / 2, 2);
+            // Total volumetric flow rate scaled for realistic micro/nano manifold header
+            const Q_vol_effective = totalChannels * A_pipe * state.velocityMs;
+            const massFlow = fluid.rho * Q_vol_effective;
+
+            // Reynolds Number (nano-scale laminar regime)
+            const Re = (fluid.rho * state.velocityMs * D) / fluid.mu;
+            const Pr = (fluid.mu * fluid.cp) / fluid.k;
+
+            // Nusselt Number: base fully developed laminar (4.36) + T-junction mixing enhancement
+            const tJunctionBoost = 1 + 0.65 * Math.sin(state.branchRatio * Math.PI * 0.5) * Math.min(2.5, Math.sqrt(Math.max(0.05, Re)));
+            const Nu = 4.36 * tJunctionBoost;
+
+            // Convective heat transfer coefficient (W/m²·K) — capped gently for interfacial thermal resistance
+            const h_raw = (Nu * fluid.k) / D;
+            // Include Kapitza / solid-liquid interfacial resistance (~1e-8 m²·K/W)
+            const R_int = 1.5e-8;
+            const h_eff = 1 / ((1 / h_raw) + R_int);
+
+            // Effective heat transfer area across stacked T-pipe array
+            const branchAreaFactor = 1 + 0.55 * state.branchRatio;
+            const A_surface = totalChannels * (Math.PI * D * L_die) * branchAreaFactor;
+
+            // Thermal resistances (K/W)
+            const R_conv = 1 / (h_eff * A_surface);
+            // Silicon conduction + TIM spreading resistance (realistic package baseline)
+            const R_cond = (0.00018 / (130 * dieAreaM2)) + (0.012 / (dieAreaCm2));
+            // Caloric resistance of coolant temperature rise
+            const R_caloric = massFlow > 1e-12 ? 0.5 / (massFlow * fluid.cp) : 0.5;
+            // Blend caloric resistance carefully so extreme micro-diameters behave realistically
+            const R_th = R_cond + R_conv + Math.min(0.45, R_caloric * 0.000012 * (250 / Math.max(20, state.diameterNm)));
+
+            const qDot = cpu.tdpW;
+            const heatFlux = qDot / dieAreaCm2;
+            const Tj = state.tempInC + qDot * R_th;
+            const margin = cpu.tjMaxC - Tj;
+
+            // Pressure Drop via Hagen-Poiseuille with T-junction minor loss factor
+            // Normalized to a realistic short nano-branch manifold segment (L_seg = 12 µm)
+            const L_seg = 12e-6;
+            const K_tjunc = 0.85 * state.branchRatio;
+            const deltaP_Pa = ((32 * fluid.mu * L_seg * state.velocityMs) / (D * D)) + K_tjunc * (0.5 * fluid.rho * state.velocityMs * state.velocityMs);
+            // Scale to kPa with a realistic practical manifold cap for display
+            const deltaP_kPa = deltaP_Pa / 1000;
+            const pumpingPower_mW = Math.max(0.1, (deltaP_Pa * (Q_vol_effective * 1e6)) * 0.001);
+
+            let status = 'OPTIMAL';
+            if (margin < 0) status = 'THROTTLING';
+            else if (margin < 15) status = 'WARNING';
+
+            let regime = 'Slip / Nano-Laminar';
+            if (Re > 2300) regime = 'Turbulent';
+            else if (Re > 10) regime = 'Laminar';
+
+            results = {
+                cpu,
+                fluid,
+                effectivePitchNm,
+                Tj,
+                margin,
+                status,
+                R_th,
+                qDot,
+                heatFlux,
+                deltaP_kPa,
+                pumpingPower_mW,
+                Re,
+                Nu,
+                Pr,
+                regime
+            };
+
+            updateDashboardUI();
+        }
+
+        // 4. Update UI Readouts
+        function updateDashboardUI() {
+            el.cpuDieSize.textContent = `${results.cpu.dieSizeMm2} mm²`;
+            el.cpuTDP.textContent = `${results.cpu.tdpW} W`;
+            el.cpuTjMax.textContent = `${results.cpu.tjMaxC} °C`;
+
+            el.valDiameter.textContent = `${state.diameterNm} nm`;
+            el.valPitch.textContent = `${state.pitchNm} nm`;
+            el.valBranchRatio.textContent = state.branchRatio.toFixed(2);
+            el.valLayers.textContent = `${state.layers} ${state.layers === 1 ? 'tier' : 'tiers'}`;
+            el.valVelocity.textContent = `${state.velocityMs.toFixed(1)} m/s`;
+            el.valTempIn.textContent = `${state.tempInC} °C`;
+
+            el.metricTj.textContent = results.Tj.toFixed(1);
+            el.metricMargin.textContent = results.margin >= 0
+                ? `${results.margin.toFixed(1)}°C headroom`
+                : `${Math.abs(results.margin).toFixed(1)}°C OVER Tj Max`;
+
+            if (results.status === 'OPTIMAL') {
+                el.statusBadge.textContent = 'OPTIMAL';
+                el.statusBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+                el.metricMargin.className = 'text-[11px] font-mono text-emerald-400/90 mt-1';
+            } else if (results.status === 'WARNING') {
+                el.statusBadge.textContent = 'WARNING';
+                el.statusBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30';
+                el.metricMargin.className = 'text-[11px] font-mono text-amber-400/90 mt-1';
+            } else {
+                el.statusBadge.textContent = 'THROTTLING';
+                el.statusBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30';
+                el.metricMargin.className = 'text-[11px] font-mono text-rose-400/90 mt-1';
+            }
+
+            el.metricRth.textContent = results.R_th.toFixed(3);
+            el.metricFlux.textContent = results.heatFlux.toFixed(1);
+            el.metricQdot.textContent = `${results.qDot.toFixed(0)} W total`;
+            el.metricDeltaP.textContent = results.deltaP_kPa < 1000
+                ? results.deltaP_kPa.toFixed(1)
+                : (results.deltaP_kPa / 1000).toFixed(2) + 'M';
+            el.metricPumpPower.textContent = `${results.pumpingPower_mW.toFixed(1)} mW pump`;
+            el.metricRe.textContent = results.Re < 10 ? results.Re.toFixed(2) : results.Re.toFixed(0);
+            el.metricNu.textContent = results.Nu.toFixed(2);
+            el.metricRegime.textContent = results.regime;
+
+            el.legendMin.textContent = `${state.tempInC}°C`;
+            el.legendMax.textContent = `${Math.round(results.Tj)}°C`;
+
+            const scaleLabel = state.printScale === 1 ? '1× (Nano mm)' : `${state.printScale.toLocaleString()}×`;
+            el.valPrintScale.textContent = scaleLabel;
+            el.valFn.textContent = `${state.scadFn}`;
+
+            // Update STL preview stats
+            buildBinarySTL();
+            el.stlStatsPill.textContent = `${lastStlStats.triangles.toLocaleString()} tris`;
+            el.stlBBoxReadout.textContent = `BBox: ${lastStlStats.bbox} · ${scaleLabel}`;
+
+            if (el.scadDrawer && !el.scadDrawer.classList.contains('hidden')) {
+                el.scadCodePreview.textContent = generateOpenSCAD();
+            }
+
+            const viewLabels = {
+                '3d': 'VIEW: 3D T-PIPE ARRAY VIEWPORT',
+                topdown: 'VIEW: TOP-DOWN T-PIPE ARRAY',
+                cross: 'VIEW: CROSS-SECTION T-JUNCTION',
+                heatmap: 'VIEW: THERMAL HEATMAP OVERLAY'
+            };
+            el.overlayViewTitle.textContent = viewLabels[state.viewMode];
+            el.overlayGeom.textContent = `D: ${state.diameterNm}nm | P: ${state.pitchNm}nm | Ratio: ${state.branchRatio.toFixed(2)} | Tiers: ${state.layers}`;
+            el.threeControls.classList.toggle('hidden', state.viewMode !== '3d');
+            el.overlayHint.classList.toggle('hidden', state.viewMode !== '3d' || !threeState.enabled);
+
+            rebuildThreeGeometry();
+        }
+
+        // 5. Canvas Resize Handler (HiDPI responsive)
+        function resizeCanvas() {
+            const rect = el.canvasContainer.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            el.canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+            el.canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            if (threeState.enabled && threeState.renderer && threeState.camera) {
+                threeState.camera.aspect = Math.max(1, rect.width) / Math.max(1, rect.height);
+                threeState.camera.updateProjectionMatrix();
+                threeState.renderer.setSize(Math.max(1, rect.width), Math.max(1, rect.height));
+            }
+        }
+
+        // 6. Canvas Rendering Functions
+        let animTime = 0;
+
+        function drawTopDownView(w, h) {
+            const padX = 48;
+            const padY = 54;
+            const drawW = w - padX * 2;
+            const drawH = h - padY * 2;
+
+            // Compute visual pipe count based on pitch
+            const pitchRatio = (state.pitchNm - 50) / (1500 - 50);
+            const rows = Math.max(2, Math.min(7, Math.round(7 - pitchRatio * 4.5)));
+            const cols = Math.max(2, Math.min(6, Math.round(6 - pitchRatio * 3.5)));
+
+            // Visual pipe thickness based on inner diameter
+            const diamRatio = (state.diameterNm - 10) / (500 - 10);
+            const pipeW = 8 + diamRatio * 18;
+            const branchW = pipeW * state.branchRatio;
+
+            // Draw manifold headers (left inlet, right outlet)
+            ctx.fillStyle = 'rgba(14, 165, 233, 0.22)';
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 1.5;
+            ctx.fillRect(padX - 18, padY - 12, 18, drawH + 24);
+            ctx.strokeRect(padX - 18, padY - 12, 18, drawH + 24);
+
+            ctx.fillStyle = 'rgba(239, 68, 68, 0.22)';
+            ctx.strokeStyle = '#f87171';
+            ctx.fillRect(padX + drawW, padY - 12, 18, drawH + 24);
+            ctx.strokeRect(padX + drawW, padY - 12, 18, drawH + 24);
+
+            // Header labels
+            ctx.fillStyle = '#7dd3fc';
+            ctx.font = '600 10px JetBrains Mono, monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('IN', padX - 9, padY - 18);
+            ctx.fillStyle = '#fca5a5';
+            ctx.fillText('OUT', padX + drawW + 9, padY - 18);
+
+            const rowSpacing = drawH / rows;
+            const colSpacing = drawW / cols;
+
+            // Draw horizontal main pipes & vertical T-junction branches
+            for (let r = 0; r < rows; r++) {
+                const y = padY + rowSpacing * (r + 0.5);
+
+                // Gradient along main pipe from cool inlet to warm outlet
+                const grad = ctx.createLinearGradient(padX, y, padX + drawW, y);
+                grad.addColorStop(0, tempToColor(0.05, 0.35));
+                grad.addColorStop(0.5, tempToColor(0.45, 0.35));
+                grad.addColorStop(1, tempToColor(Math.min(1, (results.Tj - state.tempInC) / 70), 0.38));
+
+                ctx.fillStyle = grad;
+                ctx.fillRect(padX, y - pipeW / 2, drawW, pipeW);
+
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(padX, y - pipeW / 2, drawW, pipeW);
+
+                // T-junction vertical branch pipes
+                for (let c = 0; c < cols; c++) {
+                    const x = padX + colSpacing * (c + 0.5);
+                    const bLen = rowSpacing * 0.48;
+                    const tNorm = (c + 0.5) / cols;
+
+                    ctx.fillStyle = tempToColor(tNorm * 0.85, 0.3);
+                    ctx.fillRect(x - branchW / 2, y - bLen, branchW, bLen * 2);
+
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                    ctx.strokeRect(x - branchW / 2, y - bLen, branchW, bLen * 2);
+
+                    // CAD center crosshair at junction
+                    ctx.fillStyle = 'rgba(56, 189, 248, 0.7)';
+                    ctx.beginPath();
+                    ctx.arc(x, y, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            // Animate fluid flow particles
+            const speed = 0.0022 + state.velocityMs * 0.00055;
+            for (const p of particles) {
+                if (state.isAnimating) {
+                    p.x = (p.x + speed * p.speedOffset) % 1;
+                }
+                const r = p.row % rows;
+                const yBase = padY + rowSpacing * (r + 0.5);
+                const x = padX + p.x * drawW;
+                const jitter = Math.sin(animTime * 4 + p.phase) * (pipeW * 0.25);
+                const y = yBase + jitter;
+
+                const tNorm = p.x * Math.min(1, (results.Tj - state.tempInC) / 65 + 0.15);
+                ctx.fillStyle = tempToColor(tNorm, 0.95);
+                ctx.beginPath();
+                ctx.arc(x, y, 2.3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Dimension callout line (Pitch)
+            if (cols >= 2) {
+                const x1 = padX + colSpacing * 0.5;
+                const x2 = padX + colSpacing * 1.5;
+                const dimY = padY + drawH + 26;
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(x1, dimY);
+                ctx.lineTo(x2, dimY);
+                ctx.moveTo(x1, dimY - 5);
+                ctx.lineTo(x1, dimY + 5);
+                ctx.moveTo(x2, dimY - 5);
+                ctx.lineTo(x2, dimY + 5);
+                ctx.stroke();
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 10px JetBrains Mono, monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`PITCH: ${state.pitchNm} nm`, (x1 + x2) / 2, dimY + 13);
+            }
+        }
+
+        function drawCrossSectionView(w, h) {
+            const cx = w / 2;
+            const siliconY = h * 0.72;
+            const dieW = Math.min(w * 0.76, 560);
+
+            // Silicon Die Base (Heat Source)
+            const dieGrad = ctx.createLinearGradient(0, siliconY, 0, siliconY + 55);
+            dieGrad.addColorStop(0, tempToColor(Math.min(1, (results.Tj - state.tempInC) / 65), 0.7));
+            dieGrad.addColorStop(1, 'rgba(30, 41, 59, 0.95)');
+            ctx.fillStyle = dieGrad;
+            ctx.fillRect(cx - dieW / 2, siliconY, dieW, 48);
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(cx - dieW / 2, siliconY, dieW, 48);
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = '600 11px JetBrains Mono, monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(`SILICON DIE (${results.cpu.tdpW}W | ${results.heatFlux.toFixed(1)} W/cm²)`, cx, siliconY + 28);
+
+            // Stacked T-Pipe Array Layers
+            const maxVisibleTiers = Math.min(state.layers, 10);
+            const stackH = siliconY - 82;
+            const tierH = stackH / maxVisibleTiers;
+            const pipeH = Math.min(tierH * 0.56, 12 + (state.diameterNm / 500) * 18);
+
+            for (let t = 0; t < maxVisibleTiers; t++) {
+                const y = siliconY - (t + 0.5) * tierH;
+                // Closer to die = hotter
+                const heatFrac = 1 - (t / Math.max(1, maxVisibleTiers));
+                const grad = ctx.createLinearGradient(cx - dieW * 0.45, y, cx + dieW * 0.45, y);
+                grad.addColorStop(0, tempToColor(heatFrac * 0.35, 0.35));
+                grad.addColorStop(0.5, tempToColor(heatFrac * 0.65, 0.45));
+                grad.addColorStop(1, tempToColor(heatFrac * 0.92, 0.45));
+
+                // Horizontal main channel cross-section
+                ctx.fillStyle = grad;
+                ctx.fillRect(cx - dieW * 0.44, y - pipeH / 2, dieW * 0.88, pipeH);
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(cx - dieW * 0.44, y - pipeH / 2, dieW * 0.88, pipeH);
+
+                // Central T-junction riser stem
+                const stemW = Math.max(8, pipeH * state.branchRatio);
+                ctx.fillStyle = tempToColor(heatFrac * 0.6, 0.35);
+                ctx.fillRect(cx - stemW / 2, y - tierH * 0.5, stemW, tierH);
+                ctx.strokeRect(cx - stemW / 2, y - tierH * 0.5, stemW, tierH);
+            }
+
+            // Animated particles moving through tiers
+            const speed = 0.002 + state.velocityMs * 0.0005;
+            for (const p of particles) {
+                if (state.isAnimating) {
+                    p.x = (p.x + speed * p.speedOffset) % 1;
+                }
+                const t = p.row % maxVisibleTiers;
+                const y = siliconY - (t + 0.5) * tierH + Math.sin(animTime * 4 + p.phase) * (pipeH * 0.2);
+                const x = (cx - dieW * 0.44) + p.x * (dieW * 0.88);
+                const heatFrac = (1 - (t / Math.max(1, maxVisibleTiers))) * 0.75 + p.x * 0.25;
+                ctx.fillStyle = tempToColor(heatFrac, 0.95);
+                ctx.beginPath();
+                ctx.arc(x, y, 2.2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Tier label
+            ctx.fillStyle = '#7dd3fc';
+            ctx.font = '600 10px JetBrains Mono, monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText(`STACKED TIERS: ${state.layers} (${maxVisibleTiers} shown)`, cx - dieW * 0.44, 68);
+        }
+
+        function drawHeatmapView(w, h) {
+            const padX = 56;
+            const padY = 58;
+            const drawW = w - padX * 2;
+            const drawH = h - padY * 2;
+
+            // Compute normalized peak temperature intensity
+            const peakNorm = Math.min(1, Math.max(0.15, (results.Tj - state.tempInC) / 70));
+
+            // Draw smooth thermal field grid simulating hotspot under center of die
+            const gridCols = 28;
+            const gridRows = 16;
+            const cellW = drawW / gridCols;
+            const cellH = drawH / gridRows;
+
+            for (let r = 0; r < gridRows; r++) {
+                for (let c = 0; c < gridCols; c++) {
+                    const nx = (c + 0.5) / gridCols; // 0 (inlet) to 1 (outlet)
+                    const ny = (r + 0.5) / gridRows;
+
+                    // Radial hotspot slightly shifted downstream by coolant flow
+                    const dx = (nx - 0.58) * 1.45;
+                    const dy = (ny - 0.5) * 1.65;
+                    const distSq = dx * dx + dy * dy;
+                    const hotspot = Math.exp(-distSq * 2.1);
+
+                    // Subtle striping where T-pipe branches cool the die
+                    const stripe = 0.06 * Math.sin(nx * Math.PI * (6 + Math.round((1500 - state.pitchNm) / 220)));
+                    const val = Math.max(0.03, Math.min(1, (0.12 + nx * 0.35 + hotspot * 0.55 - stripe) * peakNorm));
+
+                    ctx.fillStyle = tempToColor(val, 0.88);
+                    ctx.fillRect(padX + c * cellW, padY + r * cellH, cellW + 0.5, cellH + 0.5);
+                }
+            }
+
+            // Border around die footprint
+            ctx.strokeStyle = 'rgba(226, 232, 240, 0.65)';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(padX, padY, drawW, drawH);
+
+            // Overlay contour marker for Peak Tj
+            const hotX = padX + drawW * 0.58;
+            const hotY = padY + drawH * 0.5;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(hotX, hotY, 10, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(hotX + 14, hotY - 12, 92, 24);
+            ctx.strokeStyle = '#ef4444';
+            ctx.strokeRect(hotX + 14, hotY - 12, 92, 24);
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = '700 11px JetBrains Mono, monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText(`Tj ${results.Tj.toFixed(1)}°C`, hotX + 20, hotY + 4);
+        }
+
+        function renderLoop() {
+            const rect = el.canvasContainer.getBoundingClientRect();
+            const w = rect.width;
+            const h = rect.height;
+
+            if (state.isAnimating) {
+                animTime += 0.016;
+            }
+
+            if (state.viewMode === '3d' && threeState.enabled) {
+                el.canvas.classList.add('hidden');
+                el.threeHost.classList.remove('hidden');
+                animateThreeViewport();
+            } else {
+                el.threeHost.classList.add('hidden');
+                el.canvas.classList.remove('hidden');
+                ctx.clearRect(0, 0, w, h);
+
+                if (state.viewMode === '3d') {
+                    drawIsometricFallback3D(w, h);
+                } else if (state.viewMode === 'topdown') {
+                    drawTopDownView(w, h);
+                } else if (state.viewMode === 'cross') {
+                    drawCrossSectionView(w, h);
+                } else {
+                    drawHeatmapView(w, h);
+                }
+            }
+
+            requestAnimationFrame(renderLoop);
+        }
+
+        // 7. Export / Copy Configuration Helpers
+        function buildSpecsObject() {
+            return {
+                timestamp: new Date().toISOString(),
+                cpuArchitecture: results.cpu.name,
+                cpuSpecs: {
+                    dieSizeMm2: results.cpu.dieSizeMm2,
+                    tdpW: results.cpu.tdpW,
+                    tjMaxC: results.cpu.tjMaxC
+                },
+                parameters: {
+                    innerDiameterNm: state.diameterNm,
+                    arrayPitchNm: state.pitchNm,
+                    tJunctionBranchRatio: state.branchRatio,
+                    stackedLayers: state.layers,
+                    coolantFluid: results.fluid.name,
+                    inletFlowVelocityMs: state.velocityMs,
+                    inletTempC: state.tempInC
+                },
+                simulationResults: {
+                    peakJunctionTempC: Number(results.Tj.toFixed(2)),
+                    status: results.status,
+                    thermalResistanceKW: Number(results.R_th.toFixed(4)),
+                    heatFluxWcm2: Number(results.heatFlux.toFixed(2)),
+                    pressureDropKPa: Number(results.deltaP_kPa.toFixed(2)),
+                    pumpingPowerMW: Number(results.pumpingPower_mW.toFixed(2)),
+                    reynoldsNumber: Number(results.Re.toFixed(3)),
+                    nusseltNumber: Number(results.Nu.toFixed(3)),
+                    flowRegime: results.regime
+                }
+            };
+        }
+
+        function copyTextFallback(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('Specs JSON copied to clipboard!');
+            } catch (e) {
+                showToast('Copy failed — try Export JSON');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function downloadFile(filename, content, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // 8. Event Listeners
+        function bindEvents() {
+            el.cpuPreset.addEventListener('change', (e) => {
+                state.cpuKey = e.target.value;
+                calculatePhysics();
+            });
+            el.sliderDiameter.addEventListener('input', (e) => {
+                state.diameterNm = Number(e.target.value);
+                calculatePhysics();
+            });
+            el.sliderPitch.addEventListener('input', (e) => {
+                state.pitchNm = Number(e.target.value);
+                calculatePhysics();
+            });
+            el.sliderBranchRatio.addEventListener('input', (e) => {
+                state.branchRatio = Number(e.target.value);
+                calculatePhysics();
+            });
+            el.sliderLayers.addEventListener('input', (e) => {
+                state.layers = Number(e.target.value);
+                calculatePhysics();
+            });
+            el.coolantSelect.addEventListener('change', (e) => {
+                state.coolantKey = e.target.value;
+                calculatePhysics();
+            });
+            el.sliderVelocity.addEventListener('input', (e) => {
+                state.velocityMs = Number(e.target.value);
+                calculatePhysics();
+            });
+            el.sliderTempIn.addEventListener('input', (e) => {
+                state.tempInC = Number(e.target.value);
+                calculatePhysics();
+            });
+
+            // View Mode Toggle Buttons
+            document.querySelectorAll('.view-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.view-btn').forEach(b => {
+                        b.className = 'view-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition cursor-pointer';
+                    });
+                    btn.className = 'view-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-sky-600 text-white shadow transition cursor-pointer';
+                    state.viewMode = btn.dataset.view;
+                    updateDashboardUI();
+                    resizeCanvas();
+                });
+            });
+
+            // 3D Render Style Controls
+            const styleBtns = {
+                solid: el.btnStyleSolid,
+                xray: el.btnStyleXray,
+                wireframe: el.btnStyleWire,
+                cutaway: el.btnStyleCutaway
+            };
+            Object.entries(styleBtns).forEach(([mode, btn]) => {
+                btn.addEventListener('click', () => {
+                    state.renderStyle3D = mode;
+                    Object.entries(styleBtns).forEach(([k, b]) => {
+                        b.className = k === mode
+                            ? 'px-2.5 py-1 rounded-lg text-[11px] font-mono bg-slate-800 text-sky-300 border border-sky-500/40 cursor-pointer'
+                            : 'px-2.5 py-1 rounded-lg text-[11px] font-mono bg-slate-900 text-slate-400 border border-slate-700 cursor-pointer';
+                    });
+                    rebuildThreeGeometry();
+                });
+            });
+
+            el.btnToggleThermal3D.addEventListener('click', () => {
+                state.thermalColor3D = !state.thermalColor3D;
+                el.btnToggleThermal3D.textContent = `Thermal: ${state.thermalColor3D ? 'ON' : 'OFF'}`;
+                rebuildThreeGeometry();
+            });
+
+            el.btnResetCam.addEventListener('click', () => {
+                threeState.theta = 0.72;
+                threeState.phi = 0.98;
+                threeState.radius = 18;
+                threeState.target.set(0, 1.2, 0);
+                updateCameraPosition();
+            });
+
+            // OpenSCAD & STL Parameter Controls
+            el.selectPrintScale.addEventListener('change', (e) => {
+                state.printScale = Number(e.target.value);
+                calculatePhysics();
+            });
+            el.sliderFn.addEventListener('input', (e) => {
+                state.scadFn = Number(e.target.value);
+                calculatePhysics();
+            });
+            el.chkStlFrame.addEventListener('change', (e) => {
+                state.stlFrame = e.target.checked;
+                calculatePhysics();
+            });
+
+            // OpenSCAD Drawer & Downloads
+            const downloadScad = () => {
+                const code = generateOpenSCAD();
+                downloadFile(`nanopipe_${state.cpuKey}_${state.diameterNm}nm.scad`, code, 'text/plain');
+                showToast('Downloaded OpenSCAD (.scad) file');
+            };
+            el.btnOpenScadDrawer.addEventListener('click', () => {
+                el.scadCodePreview.textContent = generateOpenSCAD();
+                el.scadDrawer.classList.remove('hidden');
+            });
+            el.btnCloseScadDrawer.addEventListener('click', () => el.scadDrawer.classList.add('hidden'));
+            el.btnCopyScad.addEventListener('click', () => copyTextFallback(generateOpenSCAD()));
+            el.btnDownloadScadModal.addEventListener('click', downloadScad);
+            el.btnExportSCAD.addEventListener('click', downloadScad);
+
+            el.btnExportSTL.addEventListener('click', () => {
+                const buffer = buildBinarySTL();
+                downloadFile(`nanopipe_${state.cpuKey}_${state.diameterNm}nm.stl`, buffer, 'application/octet-stream');
+                showToast(`Exported Binary STL (${lastStlStats.triangles.toLocaleString()} tris)`);
+            });
+
+            // Play / Pause animation
+            el.btnToggleAnim.addEventListener('click', () => {
+                state.isAnimating = !state.isAnimating;
+                el.animLabel.textContent = state.isAnimating ? 'LIVE' : 'PAUSED';
+                el.animDot.className = state.isAnimating
+                    ? 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse'
+                    : 'w-2 h-2 rounded-full bg-amber-400';
+            });
+
+            // Reset to defaults
+            el.btnReset.addEventListener('click', () => {
+                state.diameterNm = 150;
+                state.pitchNm = 450;
+                state.branchRatio = 0.70;
+                state.layers = 6;
+                state.coolantKey = 'water';
+                state.velocityMs = 2.5;
+                state.tempInC = 25;
+
+                el.sliderDiameter.value = 150;
+                el.sliderPitch.value = 450;
+                el.sliderBranchRatio.value = 0.70;
+                el.sliderLayers.value = 6;
+                el.coolantSelect.value = 'water';
+                el.sliderVelocity.value = 2.5;
+                el.sliderTempIn.value = 25;
+
+                calculatePhysics();
+                showToast('Parameters reset to defaults');
+            });
+
+            // Export / Copy buttons
+            el.btnCopySpecs.addEventListener('click', () => {
+                copyTextFallback(JSON.stringify(buildSpecsObject(), null, 2));
+            });
+
+            el.btnExportJSON.addEventListener('click', () => {
+                downloadFile('nanopipe_cad_specs.json', JSON.stringify(buildSpecsObject(), null, 2), 'application/json');
+                showToast('Exported nanopipe_cad_specs.json');
+            });
+
+            el.btnExportCSV.addEventListener('click', () => {
+                const s = buildSpecsObject();
+                const rows = [
+                    ['Metric', 'Value'],
+                    ['CPU Architecture', s.cpuArchitecture],
+                    ['Die Size (mm2)', s.cpuSpecs.dieSizeMm2],
+                    ['TDP (W)', s.cpuSpecs.tdpW],
+                    ['Tj Max (C)', s.cpuSpecs.tjMaxC],
+                    ['Inner Diameter (nm)', s.parameters.innerDiameterNm],
+                    ['Array Pitch (nm)', s.parameters.arrayPitchNm],
+                    ['T-Junction Branch Ratio', s.parameters.tJunctionBranchRatio],
+                    ['Stacked Layers', s.parameters.stackedLayers],
+                    ['Coolant Fluid', s.parameters.coolantFluid],
+                    ['Inlet Flow Velocity (m/s)', s.parameters.inletFlowVelocityMs],
+                    ['Inlet Temp (C)', s.parameters.inletTempC],
+                    ['Peak Junction Temp (C)', s.simulationResults.peakJunctionTempC],
+                    ['Status', s.simulationResults.status],
+                    ['Thermal Resistance (K/W)', s.simulationResults.thermalResistanceKW],
+                    ['Heat Flux (W/cm2)', s.simulationResults.heatFluxWcm2],
+                    ['Pressure Drop (kPa)', s.simulationResults.pressureDropKPa],
+                    ['Pumping Power (mW)', s.simulationResults.pumpingPowerMW],
+                    ['Reynolds Number', s.simulationResults.reynoldsNumber],
+                    ['Nusselt Number', s.simulationResults.nusseltNumber],
+                    ['Flow Regime', s.simulationResults.flowRegime]
+                ];
+                const csv = rows.map(r => r.map(v => `"${v}"`).join(',')).join('\n');
+                downloadFile('nanopipe_cad_specs.csv', csv, 'text/csv');
+                showToast('Exported nanopipe_cad_specs.csv');
+            });
+
+            window.addEventListener('resize', resizeCanvas);
+        }
+
+        // Boot application
+        window.onload = function () {
+            initParticles();
+            resizeCanvas();
+            bindEvents();
+            calculatePhysics();
+            initThreeViewport();
+            renderLoop();
+        };
+    </script>
+</body>
+</html>
