@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NanoPipe CAD v3.7 — Universal 2010–2026 Vented Cross-Bar Cooler (Air Cooling)</title>
+    <title>NanoPipe CAD v3.9 — Universal 2010–2026 Vented Cross-Bar Cooler (Air Cooling)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -58,9 +58,9 @@
                 <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center font-mono font-bold text-amber-300 text-sm">Cu</div>
                 <div>
                     <h1 class="text-sm sm:text-base font-bold text-slate-100 leading-tight">
-                        NanoPipe <span class="text-sky-400 font-mono">CAD</span> <span class="text-xs font-mono text-emerald-400">v3.7</span>
+                        NanoPipe <span class="text-sky-400 font-mono">CAD</span> <span class="text-xs font-mono text-emerald-400">v3.9</span>
                     </h1>
-                    <p class="text-[11px] font-mono text-slate-400">Air-Cooling &amp; Fluid Lattice · Exact CPU-Scaled Geometry · Bench/Test Slug</p>
+                    <p class="text-[11px] font-mono text-slate-400">Air-Cooling &amp; Fluid Lattice · Square Bracket-Matched Mesh · Bench/Test Slug</p>
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -76,7 +76,7 @@
     <div class="bg-amber-950/50 border-b border-amber-500/30 px-4 py-2 text-[11px] font-mono text-amber-200">
         <div class="max-w-[1640px] mx-auto flex flex-wrap items-center justify-between gap-2">
             <span><strong>BENCH / TEST SLUG NOTICE:</strong> Vented unsealed metal AM block (no phase-change containment, no socket retention bracket). Purge all powder &amp; lap contact face before any test.</span>
-            <span class="text-emerald-300">Air Cooling Mode Active · OpenSCAD valid syntax</span>
+            <span class="text-emerald-300">Square Bracket Match Active · OpenSCAD valid syntax</span>
         </div>
     </div>
 
@@ -255,10 +255,10 @@
                         <option value="universal_2010_2026">Universal 2010–2026 Multi-Bracket (Slotted)</option>
                         <option value="intel_lga115x_1200">Intel LGA115x/1200 (2010–2021 · 75×75mm)</option>
                         <option value="intel_lga1700_1851">Intel LGA1700/1851 (2021–2026 · 78×78mm)</option>
-                        <option value="intel_lga2011_4677">Intel HEDT/Server LGA2011–4677</option>
+                        <option value="intel_lga2011_4677">Intel HEDT/Server LGA2011 (80×80mm)</option>
                         <option value="amd_am4_am5">AMD AM4 / AM5 (2017–2026 · 54×90mm)</option>
                         <option value="amd_am3_fm2">AMD AM3/AM3+/FM2 (2010–2016 · 48×96mm)</option>
-                        <option value="amd_tr4_str5">AMD Threadripper sTR4/sTRX4/sTR5</option>
+                        <option value="amd_tr4_str5">AMD Threadripper sTR4/sTRX4/sTR5 (105×65.2/46mm)</option>
                     </select>
                 </div>
                 <div class="grid grid-cols-2 gap-2 text-xs">
@@ -281,7 +281,7 @@
                     <input type="checkbox" id="chkBracket" checked class="accent-sky-500">
                 </label>
                 <div id="mountNote" class="text-[10px] font-mono text-sky-300/90">Slotted ears cover 2010–2026 sockets; verify Z-height &amp; backplate.</div>
-                <div id="stlStats" class="text-[10px] font-mono text-slate-400">Valid OpenSCAD exact CPU-scaled geometry ready</div>
+                <div id="stlStats" class="text-[10px] font-mono text-slate-400">Square: -- mm · Grid: -- × -- · Valid OpenSCAD geometry ready</div>
             </section>
         </aside>
 
@@ -308,7 +308,7 @@
                     <div id="threeContainer" class="w-full h-full"></div>
                     <canvas id="simCanvas" class="w-full h-full hidden"></canvas>
                     <div class="pointer-events-none absolute bottom-3 left-3 right-3 flex items-center justify-between text-[11px] font-mono text-slate-300/90">
-                        <span id="viewportCaption" class="px-2.5 py-1 rounded-lg bg-slate-900/85 border border-slate-700/70">Drag to orbit · Scroll to zoom · Air streamlines + fan</span>
+                        <span id="viewportCaption" class="px-2.5 py-1 rounded-lg bg-slate-900/85 border border-slate-700/70">Drag to orbit · Scroll to zoom · Square bracket-matched mesh</span>
                         <span id="regimeLabel" class="px-2.5 py-1 rounded-lg bg-slate-900/85 border border-slate-700/70 text-sky-300">Air Cooling · Vented Cross-Bar</span>
                     </div>
                 </div>
@@ -342,7 +342,7 @@
     <div id="scadModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur p-4">
         <div class="w-full max-w-3xl rounded-2xl bg-slate-900 border border-slate-700 overflow-hidden flex flex-col max-h-[85vh]">
             <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
-                <span class="text-xs font-mono font-semibold text-amber-300">OpenSCAD — Exact CPU-Scaled Cross-Bar Cooler (.scad)</span>
+                <span class="text-xs font-mono font-semibold text-amber-300">OpenSCAD — Square Bracket-Matched Cross-Bar Cooler (.scad)</span>
                 <div class="flex items-center gap-2">
                     <button type="button" id="btnCopyScad" class="px-3 py-1 rounded-lg text-xs font-mono bg-slate-800 text-sky-300 border border-slate-700 cursor-pointer">Copy</button>
                     <button type="button" id="btnDownloadScad" class="px-3 py-1 rounded-lg text-xs font-mono bg-amber-500/20 text-amber-200 border border-amber-500/40 cursor-pointer">Download .SCAD</button>
@@ -375,13 +375,41 @@
         };
 
         const SOCKET_MOUNTS = {
-            universal_2010_2026: { name: 'Universal 2010–2026 Multi-Bracket', spacingX: 78, spacingY: 78, holeD: 3.4, keepoutMm: 46, note: 'Covers LGA115x/1200/1700/1851 & AM4/AM5 envelopes' },
-            intel_lga115x_1200: { name: 'Intel LGA1150/1151/1155/1156/1200 (2010–2021)', spacingX: 75, spacingY: 75, holeD: 3.3, keepoutMm: 45, note: '75×75 mm square hole pattern' },
-            intel_lga1700_1851: { name: 'Intel LGA1700 / LGA1851 (2021–2026)', spacingX: 78, spacingY: 78, holeD: 3.4, keepoutMm: 46, note: '78×78 mm square hole pattern' },
-            intel_lga2011_4677: { name: 'Intel HEDT/Server LGA2011–LGA4677', spacingX: 80, spacingY: 80, holeD: 4.2, keepoutMm: 56, note: 'Broad HEDT/Xeon mounting envelope' },
-            amd_am4_am5: { name: 'AMD AM4 / AM5 (2017–2026)', spacingX: 54, spacingY: 90, holeD: 3.2, keepoutMm: 40, note: '54×90 mm rectangular clip/post pattern' },
-            amd_am3_fm2: { name: 'AMD AM3 / AM3+ / FM1 / FM2 (2010–2016)', spacingX: 48, spacingY: 96, holeD: 3.2, keepoutMm: 42, note: 'Legacy 48×96 mm retention lugs' },
-            amd_tr4_str5: { name: 'AMD Threadripper sTR4/sTRX4/sTR5', spacingX: 86, spacingY: 112, holeD: 4.2, keepoutMm: 76, note: 'Wide workstation/server bracket' }
+            universal_2010_2026: {
+                name: 'Universal 2010–2026 Multi-Bracket',
+                spacingX: 78, spacingY: 90, holeD: 3.4, slotted: true, slotX: 18, slotY: 16,
+                note: 'Slotted multi-envelope (covers 75×75, 78×78, 54×90 mm)'
+            },
+            intel_lga115x_1200: {
+                name: 'Intel LGA1150/1151/1155/1156/1200 (2010–2021)',
+                spacingX: 75, spacingY: 75, holeD: 3.3, slotted: false, slotX: 0, slotY: 0,
+                note: '75×75 mm square hole pattern'
+            },
+            intel_lga1700_1851: {
+                name: 'Intel LGA1700 / LGA1851 (2021–2026)',
+                spacingX: 78, spacingY: 78, holeD: 3.4, slotted: false, slotX: 0, slotY: 0,
+                note: '78×78 mm square hole pattern'
+            },
+            intel_lga2011_4677: {
+                name: 'Intel HEDT LGA2011 / 2011-3 / 2066',
+                spacingX: 80, spacingY: 80, holeD: 4.2, slotted: false, slotX: 0, slotY: 0,
+                note: '80×80 mm square ILM hole pattern'
+            },
+            amd_am4_am5: {
+                name: 'AMD AM4 / AM5 (2017–2026)',
+                spacingX: 54, spacingY: 90, holeD: 3.2, slotted: false, slotX: 0, slotY: 0,
+                note: '54×90 mm rectangular hole pattern'
+            },
+            amd_am3_fm2: {
+                name: 'AMD AM3 / AM3+ / FM1 / FM2 (2010–2016)',
+                spacingX: 48, spacingY: 96, holeD: 3.2, slotted: false, slotX: 0, slotY: 0,
+                note: '48×96 mm rectangular retention pattern'
+            },
+            amd_tr4_str5: {
+                name: 'AMD Threadripper sTR4/sTRX4/sTR5',
+                spacingX: 105, spacingY: 65.2, holeD: 4.2, slotted: false, slotX: 0, slotY: 0,
+                note: '105 mm across × 65.2/46 mm asymmetric frame'
+            }
         };
 
         const COPPER_GRADES = {
@@ -391,8 +419,8 @@
         };
 
         const state = {
-            coolingMode: 'air', // 'air' | 'fluid'
-            airMode: 'forced_fan', // 'forced_fan' | 'push_pull' | 'natural'
+            coolingMode: 'air',
+            airMode: 'forced_fan',
             fanRpm: 1800,
             finPitchMm: 2.2,
             showFan3D: true,
@@ -446,11 +474,49 @@
             }));
         }
 
+        // Single source of truth: square cooler size matches the active CPU bracket envelope
+        function getBracketGridSpec() {
+            const cpu = CPU_PRESETS[state.cpuKey] || CPU_PRESETS.desktop_high;
+            const mnt = SOCKET_MOUNTS[state.socketKey] || SOCKET_MOUNTS.universal_2010_2026;
+            const scaleFactor = state.printScale === 1 ? 1 : (state.printScale / 1000);
+            const dieSideMm = Math.sqrt(cpu.dieSizeMm2);
+
+            // Square bracket outer dimension (mm) at 1x or printScale
+            const bracketSpanMm = Math.max(mnt.spacingX, mnt.spacingY) + 18;
+            const bracketSquareMm = Math.max(dieSideMm + (cpu.padMm || 12) * 2, bracketSpanMm) * scaleFactor;
+            const cutoutMm = Math.min(bracketSquareMm - 4 * scaleFactor, dieSideMm * scaleFactor + 1.2 * scaleFactor);
+
+            // Grid density scales with the square bracket dimension and pitch
+            const rawPitchMm = state.coolingMode === 'air'
+                ? state.finPitchMm
+                : Math.max(1.2, Math.min(5.5, (state.pitchNm / 450) * 2.2));
+            const bracketRatio = Math.max(75, Math.min(135, bracketSpanMm)) / 108;
+            const gridNx = Math.max(4, Math.min(14, Math.round((bracketSpanMm / Math.max(1.8, rawPitchMm)) * 0.24 * bracketRatio + 3)));
+            const gridNy = gridNx;
+
+            // Normalized 3D viewport dimensions (exact square bracket + matched square cooler)
+            const sceneScale = 1 / 21.5;
+            const bracketSide = Math.max(2.6, Math.min(7.4, bracketSpanMm * sceneScale * 1.35));
+            const dieW = bracketSide * 0.78;
+            const dieD = dieW;
+            const plateW = bracketSide;
+            const plateD = bracketSide;
+            const holeOffsetX = (mnt.spacingX * 0.5) * sceneScale * 1.35;
+            const holeOffsetZ = (mnt.spacingY * 0.5) * sceneScale * 1.35;
+
+            return {
+                cpu, mnt, scaleFactor, dieSideMm, bracketSpanMm, bracketSquareMm, cutoutMm,
+                rawPitchMm, gridNx, gridNy,
+                bracketSide, dieW, dieD, plateW, plateD, holeOffsetX, holeOffsetZ
+            };
+        }
+
         function calculatePhysics() {
             const cpu = CPU_PRESETS[state.cpuKey];
             const isAir = state.coolingMode === 'air';
             const fluid = isAir ? COOLANTS.air : COOLANTS[state.coolantKey === 'air' ? 'water' : state.coolantKey];
             const cu = COPPER_GRADES[state.copperGrade];
+            const spec = getBracketGridSpec();
 
             const dieAreaM2 = cpu.dieSizeMm2 * 1e-6;
             const dieAreaCm2 = cpu.dieSizeMm2 * 1e-2;
@@ -467,7 +533,7 @@
                     : Math.max(0.4, state.velocityMs * (0.45 + 0.65 * rpmFactor) * pushPullBoost);
 
                 const finGapM = Math.max(0.0006, (state.finPitchMm - 0.35) * 1e-3);
-                const finCount = Math.max(4, Math.round((L_die + 0.045) / (state.finPitchMm * 1e-3)));
+                const finCount = Math.max(spec.gridNx, Math.round((L_die + 0.045) / (state.finPitchMm * 1e-3)));
                 const finHeightM = 0.032 + state.layers * 0.0055;
                 const A_fins = finCount * 2 * (L_die + 0.04) * finHeightM * (1 + 0.15 * state.branchRatio);
 
@@ -491,7 +557,6 @@
                 const m3s = faceAreaM2 * vAir * (state.airMode === 'natural' ? 0.35 : 0.72);
                 cfm = m3s * 2118.88;
 
-                // Pressure drop in Pa (displayed as Pa for air)
                 const dpPa = state.airMode === 'natural'
                     ? 0.4
                     : (0.5 * fluid.rho * vAir * vAir * (1.8 + state.layers * 0.32) * (2.2 / Math.max(1.0, state.finPitchMm)));
@@ -503,14 +568,14 @@
                 stressRisk = thermalStressMPa > 195;
 
                 results = {
-                    cpu, fluid, cu, isAir, cfm, dpPa, Tj, margin, heatFlux, thermalStressMPa, deltaP_kPa, Re, Nu,
+                    cpu, fluid, cu, spec, isAir, cfm, dpPa, Tj, margin, heatFlux, thermalStressMPa, deltaP_kPa, Re, Nu,
                     status: margin < 0 || stressRisk ? 'THROTTLING' : (margin < 15 ? 'WARNING' : 'OPTIMAL'),
                     dryoutRisk: false, stressRisk
                 };
             } else {
                 const D = state.diameterNm * 1e-9;
                 const P = Math.max(state.pitchNm, state.diameterNm + 20) * 1e-9;
-                const totalChannels = Math.max(1, L_die / P) * state.layers;
+                const totalChannels = Math.max(1, (spec.gridNx * spec.gridNy) / 4) * state.layers;
                 const A_pipe = Math.PI * Math.pow(D / 2, 2);
                 const Q_vol = totalChannels * A_pipe * state.velocityMs;
                 const massFlow = fluid.rho * Q_vol;
@@ -546,7 +611,7 @@
                 stressRisk = thermalStressMPa > 190 || (!state.reliefVents && deltaT > 55);
 
                 results = {
-                    cpu, fluid, cu, isAir, cfm: 0, dpPa: deltaP_Pa, Tj, margin, heatFlux, thermalStressMPa, deltaP_kPa, Re, Nu,
+                    cpu, fluid, cu, spec, isAir, cfm: 0, dpPa: deltaP_Pa, Tj, margin, heatFlux, thermalStressMPa, deltaP_kPa, Re, Nu,
                     status: (margin < 0 || dryoutRisk || stressRisk) ? 'THROTTLING' : (margin < 15 ? 'WARNING' : 'OPTIMAL'),
                     dryoutRisk, stressRisk
                 };
@@ -557,7 +622,7 @@
         }
 
         function updateUI() {
-            const { cpu, cu, isAir, cfm, dpPa, Tj, margin, heatFlux, thermalStressMPa, deltaP_kPa, Re, Nu, status, dryoutRisk, stressRisk } = results;
+            const { cpu, cu, spec, isAir, cfm, dpPa, Tj, margin, heatFlux, thermalStressMPa, deltaP_kPa, Re, Nu, status, dryoutRisk, stressRisk } = results;
             el.cpuDieSize.textContent = `${cpu.dieSizeMm2} mm²`;
             el.cpuTDP.textContent = `${cpu.tdpW} W`;
             el.cpuTjMax.textContent = `${cpu.tjMaxC} °C`;
@@ -589,7 +654,7 @@
             el.dfmBadge.className = (stressRisk || dryoutRisk || !state.reliefVents)
                 ? 'text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30'
                 : 'text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-            el.dfmNote.textContent = `${cu.name} · ${isAir ? 'Air-cooled fin stack' : 'Open cross-bar fins'} · ${state.reliefVents ? 'Dual relief + corner vent' : 'Vents OFF'}`;
+            el.dfmNote.textContent = `${cu.name} · ${spec.gridNx}×${spec.gridNy} grid · ${state.reliefVents ? 'Dual relief + corner vent' : 'Vents OFF'}`;
 
             el.statusBadge.textContent = status;
             el.statusBadge.className = status === 'OPTIMAL'
@@ -607,11 +672,12 @@
             el.metricNu.textContent = `Nu ${Nu.toFixed(2)}`;
             el.metricRe.textContent = `Re ${Re.toFixed(isAir ? 0 : 4)}`;
 
-            const mnt = SOCKET_MOUNTS[state.socketKey] || SOCKET_MOUNTS.universal_2010_2026;
+            const mnt = spec.mnt;
             el.mountNote.textContent = `${mnt.name} · ${mnt.note}`;
+            el.stlStats.textContent = `Square: ${spec.bracketSquareMm.toFixed(1)} mm · Grid: ${spec.gridNx}×${spec.gridNy} · Mount: ${mnt.spacingX}×${mnt.spacingY} mm`;
             el.regimeLabel.textContent = isAir
-                ? `Air Cooling (${state.airMode.replace('_', '-')}) · ${state.fanRpm} RPM`
-                : `${mnt.name.split(' ')[0]} · ${state.reliefVents ? 'Vented' : 'Unvented'}`;
+                ? `Air Cooling (${state.airMode.replace('_', '-')}) · ${spec.bracketSquareMm.toFixed(0)} mm²`
+                : `Liquid (${mnt.name.split(' ')[0]}) · ${spec.bracketSquareMm.toFixed(0)} mm²`;
         }
 
         // Three.js 3D Viewport
@@ -729,11 +795,8 @@
             threeState.flowDots = [];
             threeState.fans = [];
 
-            const dieArea = results.cpu?.dieSizeMm2 || 625;
-            const exactSideMm = Math.sqrt(dieArea);
-            const scaleFactor = state.printScale / 1000;
-            const dieW = Math.max(1.8, (exactSideMm * scaleFactor) / 4.0);
-            const dieD = dieW;
+            const spec = results.spec || getBracketGridSpec();
+            const { dieW, dieD, plateW, plateD, holeOffsetX, holeOffsetZ, gridNx, gridNy, mnt } = spec;
             const isWire = state.renderStyle3D === 'wireframe';
             const isXray = state.renderStyle3D === 'xray';
             const isCutaway = state.renderStyle3D === 'cutaway';
@@ -747,11 +810,9 @@
             threeState.rootGroup.add(baseMesh);
 
             const tiers = Math.min(state.layers, 10);
-            const tierH = isAir ? 0.78 : 0.68;
-            const barT = isAir
-                ? Math.max(0.06, Math.min(0.16, 0.06 + (state.finPitchMm / 6.0) * 0.1))
-                : Math.max(0.08, Math.min(0.24, 0.08 + (state.diameterNm / 500) * 0.16));
-            const crossT = Math.max(0.06, barT * state.branchRatio);
+            const tierH = 0.68;
+            const barT = Math.max(0.07, Math.min(0.22, 0.07 + (state.diameterNm / 500) * 0.14));
+            const crossT = Math.max(0.055, barT * state.branchRatio);
 
             for (let t = 0; t < tiers; t++) {
                 const y = 0.55 + t * tierH;
@@ -759,33 +820,26 @@
                 const barHex = state.thermalColor3D ? tempToColor(heat, 1).replace(/rgba?\(([^)]+)\)/, (_, v) => '#' + v.split(',').map(n => Number(n).toString(16).padStart(2, '0')).join('')) : '#e08a55';
                 const barMat = new THREE.MeshStandardMaterial({ color: barHex, metalness: 0.86, roughness: 0.24, wireframe: isWire, transparent: isXray || isCutaway, opacity: isXray ? 0.4 : (isCutaway ? 0.78 : 0.95) });
 
-                if (isAir) {
-                    // Vertical air-cooling fin plates + cross-bars
-                    const finCount = Math.max(5, Math.min(13, Math.round(dieW * 2.2 / Math.max(0.6, state.finPitchMm * 0.45))));
-                    for (let i = 0; i < finCount; i++) {
-                        const xPos = -dieW * 0.46 + (i / Math.max(1, finCount - 1)) * dieW * 0.92;
-                        if (isCutaway && xPos > dieW * 0.12 && t > 1) continue;
-                        const fin = new THREE.Mesh(new THREE.BoxGeometry(barT, tierH * 0.92, dieD * 1.15), barMat);
-                        fin.position.set(xPos, y + tierH * 0.46, 0);
-                        threeState.rootGroup.add(fin);
-                    }
-                } else {
-                    const cols = 4, rows = 4;
-                    for (let i = 0; i < cols; i++) {
-                        const pos = -dieW * 0.38 + (i / (cols - 1)) * dieW * 0.76;
-                        if (isCutaway && pos > dieW * 0.12 && t > 1) continue;
-                        const barX = new THREE.Mesh(new THREE.BoxGeometry(dieW * 0.9, barT, barT), barMat);
-                        barX.position.set(0, y, pos);
-                        threeState.rootGroup.add(barX);
-                        const barZ = new THREE.Mesh(new THREE.BoxGeometry(crossT, crossT, dieD * 0.9), barMat);
-                        barZ.position.set(pos, y, 0);
-                        threeState.rootGroup.add(barZ);
-                        for (let j = 0; j < rows; j++) {
-                            const zPos = -dieD * 0.38 + (j / (rows - 1)) * dieD * 0.76;
-                            const col = new THREE.Mesh(new THREE.BoxGeometry(crossT, tierH, crossT), barMat);
-                            col.position.set(pos, y + tierH * 0.5, zPos);
-                            threeState.rootGroup.add(col);
-                        }
+                for (let i = 0; i < gridNx; i++) {
+                    const ratioX = gridNx > 1 ? (i / (gridNx - 1)) - 0.5 : 0;
+                    const posX = ratioX * dieW * 0.84;
+                    if (isCutaway && posX > dieW * 0.12 && t > 1) continue;
+
+                    const barX = new THREE.Mesh(new THREE.BoxGeometry(dieW * 0.92, barT, barT), barMat);
+                    barX.position.set(0, y, posX);
+                    threeState.rootGroup.add(barX);
+
+                    const barZ = new THREE.Mesh(new THREE.BoxGeometry(crossT, crossT, dieD * 0.92), barMat);
+                    barZ.position.set(posX, y, 0);
+                    threeState.rootGroup.add(barZ);
+
+                    for (let j = 0; j < gridNy; j++) {
+                        const ratioZ = gridNy > 1 ? (j / (gridNy - 1)) - 0.5 : 0;
+                        const zPos = ratioZ * dieD * 0.84;
+                        if (isCutaway && zPos > dieD * 0.12 && t > 1) continue;
+                        const col = new THREE.Mesh(new THREE.BoxGeometry(crossT, tierH, crossT), barMat);
+                        col.position.set(posX, y + tierH * 0.5, zPos);
+                        threeState.rootGroup.add(col);
                     }
                 }
             }
@@ -798,15 +852,26 @@
             }
 
             if (state.includeBracket) {
-                const dims = getExactDimensions();
-                const plateW = Math.max(dieW * 1.25, (dims.bracketW * scaleFactor) / 4.0);
-                const plateD = Math.max(dieD * 1.25, (dims.bracketD * scaleFactor) / 4.0);
                 const earMat = new THREE.MeshStandardMaterial({
                     color: 0x64748b, metalness: 0.78, roughness: 0.32, wireframe: isWire, transparent: true, opacity: isCutaway ? 0.35 : 0.72
                 });
                 const bracketMesh = new THREE.Mesh(new THREE.BoxGeometry(plateW, 0.26, plateD), earMat);
                 bracketMesh.position.set(0, -0.16, 0);
                 threeState.rootGroup.add(bracketMesh);
+
+                const holeMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.6, roughness: 0.25 });
+                [-1, 1].forEach(sx => {
+                    [-1, 1].forEach(sz => {
+                        const hx = sx * Math.min(plateW * 0.45, holeOffsetX);
+                        const hz = sz * Math.min(plateD * 0.45, holeOffsetZ);
+                        const geo = mnt.slotted
+                            ? new THREE.BoxGeometry(0.45, 0.34, 0.45)
+                            : new THREE.CylinderGeometry(0.18, 0.18, 0.34, 14);
+                        const marker = new THREE.Mesh(geo, holeMat);
+                        marker.position.set(hx, -0.16, hz);
+                        threeState.rootGroup.add(marker);
+                    });
+                });
             }
 
             if (state.reliefVents) {
@@ -820,10 +885,9 @@
                 });
             }
 
-            // 3D Air-cooling fans & streamlines
             const stackTopY = 0.55 + tiers * tierH + 0.55;
             if (isAir && state.showFan3D && state.airMode !== 'natural') {
-                const fanSize = Math.max(3.6, dieW * 1.35);
+                const fanSize = Math.max(3.6, plateW * 0.96);
                 const fan1 = createFanMesh(fanSize, 0x0f172a);
                 fan1.position.set(0, stackTopY + 0.5, 0);
                 threeState.rootGroup.add(fan1);
@@ -843,9 +907,9 @@
                 const dot = new THREE.Mesh(dotGeo, dotMat);
                 dot.userData = {
                     phase: Math.random(),
-                    x: (Math.random() - 0.5) * dieW * 0.88,
+                    x: (Math.random() - 0.5) * dieW * 0.84,
                     y: isAir ? (0.6 + (i % tiers) * tierH * 0.85) : (0.55 + (i % tiers) * tierH),
-                    z: (Math.random() - 0.5) * dieD * 0.88,
+                    z: (Math.random() - 0.5) * dieD * 0.84,
                     span: isAir ? (dieD * 1.45) : (dieD * 0.82),
                     isAir
                 };
@@ -858,40 +922,49 @@
             const ctx = el.simCanvas.getContext('2d');
             const w = el.simCanvas.width, h = el.simCanvas.height;
             ctx.fillStyle = '#040811'; ctx.fillRect(0, 0, w, h);
-            const pad = Math.min(w, h) * 0.1, boxW = w - pad * 2, boxH = h - pad * 2;
+            const spec = results.spec || getBracketGridSpec();
+            const squareSide = Math.min(w, h) * 0.8;
+            const padX = (w - squareSide) * 0.5;
+            const padY = (h - squareSide) * 0.5;
+            const boxW = squareSide, boxH = squareSide;
             const peak = Math.min(1, Math.max(0.15, ((results.Tj || 60) - state.tempInC) / 65));
 
             if (state.viewMode === 'heatmap') {
-                const cols = 16, rows = 12, cw = boxW / cols, ch = boxH / rows;
+                const cols = spec.gridNx * 2, rows = spec.gridNy * 2, cw = boxW / cols, ch = boxH / rows;
                 for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
                     const dx = (c + 0.5) / cols - 0.5, dy = (r + 0.5) / rows - 0.5;
                     const radial = Math.max(0, 1 - Math.hypot(dx, dy) * 1.45);
                     ctx.fillStyle = tempToColor(peak * (0.45 + 0.55 * radial), 0.9);
-                    ctx.fillRect(pad + c * cw, pad + r * ch, cw + 1, ch + 1);
+                    ctx.fillRect(padX + c * cw, padY + r * ch, cw + 1, ch + 1);
                 }
                 return;
             }
 
             ctx.strokeStyle = state.coolingMode === 'air' ? '#38bdf8' : '#d97706';
             ctx.lineWidth = 4;
-            ctx.strokeRect(pad, pad, boxW, boxH);
+            ctx.strokeRect(padX, padY, boxW, boxH);
 
             if (state.viewMode === 'cross') {
                 const tiers = Math.max(2, Math.min(10, state.layers));
                 const th = boxH / tiers;
                 for (let t = 0; t < tiers; t++) {
-                    const y = pad + t * th;
+                    const y = padY + t * th;
                     ctx.fillStyle = tempToColor(peak * (1 - t / tiers), 0.35);
-                    ctx.fillRect(pad + 4, y + 2, boxW - 8, Math.max(4, th - 6));
+                    ctx.fillRect(padX + 4, y + 2, boxW - 8, Math.max(4, th - 6));
                 }
             }
 
-            const gridN = Math.max(4, Math.min(14, state.layers + 4));
-            for (let i = 1; i < gridN; i++) {
-                const x = pad + (i / gridN) * boxW;
-                ctx.strokeStyle = tempToColor(peak * (1 - i / (gridN + 1)), 0.75);
-                ctx.lineWidth = Math.max(2, (state.finPitchMm / 6) * 6);
-                ctx.beginPath(); ctx.moveTo(x, pad); ctx.lineTo(x, pad + boxH); ctx.stroke();
+            for (let i = 1; i < spec.gridNx; i++) {
+                const x = padX + (i / spec.gridNx) * boxW;
+                ctx.strokeStyle = tempToColor(peak * (1 - i / (spec.gridNx + 1)), 0.72);
+                ctx.lineWidth = Math.max(1.5, state.branchRatio * 3);
+                ctx.beginPath(); ctx.moveTo(x, padY); ctx.lineTo(x, padY + boxH); ctx.stroke();
+            }
+            for (let j = 1; j < spec.gridNy; j++) {
+                const y = padY + (j / spec.gridNy) * boxH;
+                ctx.strokeStyle = tempToColor(peak * (1 - j / (spec.gridNy + 1)), 0.55);
+                ctx.lineWidth = Math.max(1.5, state.branchRatio * 2.5);
+                ctx.beginPath(); ctx.moveTo(padX, y); ctx.lineTo(padX + boxW, y); ctx.stroke();
             }
 
             if (state.isAnimating) {
@@ -899,43 +972,33 @@
                     const speedScale = state.coolingMode === 'air' ? (state.fanRpm / 1800) * 0.65 : (state.velocityMs / 2.5) * 0.45;
                     p.y = (p.y + dt * p.speed * Math.max(0.12, speedScale)) % 1;
                     ctx.fillStyle = state.coolingMode === 'air' ? '#7dd3fc' : '#38bdf8';
-                    ctx.beginPath(); ctx.arc(pad + p.x * boxW, pad + p.y * boxH, 3, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(padX + p.x * boxW, padY + p.y * boxH, 3, 0, Math.PI * 2); ctx.fill();
                 });
             }
         }
 
-        function getExactDimensions() {
-            const cpu = CPU_PRESETS[state.cpuKey] || CPU_PRESETS.desktop_high;
-            const mnt = SOCKET_MOUNTS[state.socketKey] || SOCKET_MOUNTS.universal_2010_2026;
-            const scaleFactor = state.printScale === 1 ? 1 : (state.printScale / 1000);
-            const dieSideMm = Math.sqrt(cpu.dieSizeMm2);
-            const dieMm = dieSideMm * scaleFactor;
-            const marginMm = (cpu.padMm || 12) * scaleFactor;
-            const bracketW = Math.max(dieMm + marginMm * 2, (mnt.spacingX + 18) * scaleFactor);
-            const bracketD = Math.max(dieMm + marginMm * 2, (mnt.spacingY + 18) * scaleFactor);
-            const cutoutMm = Math.min(bracketW - 4 * scaleFactor, dieMm + 1.2 * scaleFactor);
-            return { cpu, mnt, scaleFactor, dieSideMm, dieMm, bracketW, bracketD, cutoutMm };
-        }
-
         function generateOpenSCAD() {
-            const { cpu, mnt, scaleFactor, dieMm, bracketW, bracketD, cutoutMm } = getExactDimensions();
-            const sideMm = Number(dieMm.toFixed(3));
+            const spec = getBracketGridSpec();
+            const { cpu, mnt, scaleFactor, bracketSquareMm, cutoutMm, gridNx, gridNy } = spec;
+            const sideMm = Number(bracketSquareMm.toFixed(3));
             const finPitch = Number((state.finPitchMm * scaleFactor).toFixed(2));
-            const bW = Number(bracketW.toFixed(2));
-            const bD = Number(bracketD.toFixed(2));
             const cutMm = Number(cutoutMm.toFixed(2));
             const hx = Number((mnt.spacingX * 0.5).toFixed(2));
             const hy = Number((mnt.spacingY * 0.5).toFixed(2));
             const holeD = Number(mnt.holeD.toFixed(2));
+            const slotX = Number((mnt.slotX || 0).toFixed(2));
+            const slotY = Number((mnt.slotY || 0).toFixed(2));
             const slotScale = Number(scaleFactor.toFixed(4));
             const reliefFlag = state.reliefVents ? 'true' : 'false';
             const bracketFlag = state.includeBracket ? 'true' : 'false';
 
-            return `// NanoPipe CAD v3.7 — Air-Cooled Vented Cross-Bar Cooler
+            return `// NanoPipe CAD v3.9 — Square Bracket-Matched Vented Cross-Bar Cooler
 // Mode: ${state.coolingMode.toUpperCase()} (${state.airMode}, ${state.fanRpm} RPM, Fin Pitch ${state.finPitchMm} mm)
-// CPU: ${cpu.name} (${cpu.dieSizeMm2} mm² -> ${sideMm} mm exact side at ${state.printScale}x)
+// CPU: ${cpu.name} (${cpu.dieSizeMm2} mm² · Square Bracket Match: ${sideMm} mm at ${state.printScale}x)
 // Socket Profile: ${mnt.name} (Spacing ${mnt.spacingX}x${mnt.spacingY} mm, Hole ${holeD} mm)
-DIE_MM = ${sideMm};
+SQUARE_MM = ${sideMm};
+GRID_NX = ${gridNx};
+GRID_NY = ${gridNy};
 FIN_PITCH_MM = ${finPitch};
 FIN_THICK_MM = ${Number((0.45 * scaleFactor).toFixed(3))};
 FIN_H_MM = ${Number((state.layers * 3.2 * scaleFactor).toFixed(2))};
@@ -943,27 +1006,38 @@ BASE_MM = ${Number((2.2 * scaleFactor).toFixed(3))};
 RELIEF_HOLES = ${reliefFlag};
 INCLUDE_BRACKET = ${bracketFlag};
 MOUNT_SLOTS = [
-    [-${hx}, -${hy}, ${state.socketKey === 'universal_2010_2026' ? 6.0 : 0.0}, ${state.socketKey === 'universal_2010_2026' ? 6.0 : 0.0}, ${holeD}],
-    [${hx}, -${hy}, ${state.socketKey === 'universal_2010_2026' ? 6.0 : 0.0}, ${state.socketKey === 'universal_2010_2026' ? 6.0 : 0.0}, ${holeD}]
+    [-${hx}, -${hy}, ${slotX}, ${slotY}, ${holeD}],
+    [${hx}, -${hy}, ${slotX}, ${slotY}, ${holeD}]
 ];
 
-module air_fin_stack() {
-    fin_count = max(4, floor(DIE_MM / FIN_PITCH_MM));
-    for (i = [0 : fin_count - 1]) {
-        x = i * FIN_PITCH_MM;
-        translate([x, 0, BASE_MM])
-            cube([FIN_THICK_MM, DIE_MM, FIN_H_MM]);
+module cross_bar_grid() {
+    span = SQUARE_MM * 0.78;
+    offset = (SQUARE_MM - span) / 2;
+    step_x = (GRID_NX > 1) ? (span * 0.84) / (GRID_NX - 1) : 0;
+    step_y = (GRID_NY > 1) ? (span * 0.84) / (GRID_NY - 1) : 0;
+    start_x = offset + span * 0.08;
+    start_y = offset + span * 0.08;
+    for (i = [0 : GRID_NX - 1]) {
+        x = start_x + i * step_x;
+        translate([x, offset + span * 0.08, BASE_MM])
+            cube([FIN_THICK_MM, span * 0.84, FIN_H_MM]);
+        translate([offset + span * 0.08, x, BASE_MM + FIN_H_MM * 0.5])
+            cube([span * 0.84, FIN_THICK_MM, FIN_THICK_MM]);
+    }
+    for (j = [0 : GRID_NY - 1]) {
+        y = start_y + j * step_y;
+        translate([offset + span * 0.08, y, BASE_MM + FIN_H_MM * 0.5])
+            cube([span * 0.84, FIN_THICK_MM, FIN_THICK_MM]);
     }
 }
 
 module universal_bracket_plate() {
-    plate_w = ${bW};
-    plate_d = ${bD};
+    plate_side = SQUARE_MM;
     plate_h = Number((2.6 * ${slotScale}).toFixed(3));
     slot_s = ${slotScale};
     difference() {
-        translate([-plate_w / 2, -plate_d / 2, 0])
-            cube([plate_w, plate_d, plate_h]);
+        translate([-plate_side / 2, -plate_side / 2, 0])
+            cube([plate_side, plate_side, plate_h]);
         translate([- ${cutMm} / 2, - ${cutMm} / 2, -0.2])
             cube([${cutMm}, ${cutMm}, plate_h + 0.4]);
         for (m = MOUNT_SLOTS) {
@@ -982,21 +1056,24 @@ module universal_bracket_plate() {
 }
 
 module air_cooler_assembly() {
+    span = SQUARE_MM * 0.78;
+    offset = (SQUARE_MM - span) / 2;
     union() {
         difference() {
             union() {
-                cube([DIE_MM, DIE_MM, BASE_MM]);
-                air_fin_stack();
+                translate([offset, offset, 0])
+                    cube([span, span, BASE_MM]);
+                cross_bar_grid();
             }
             if (RELIEF_HOLES) {
-                translate([-0.2, DIE_MM / 2, BASE_MM * 0.6])
+                translate([offset - 0.2, SQUARE_MM / 2, BASE_MM * 0.6])
                     rotate([0, 90, 0]) cylinder(h = 2.0, d = 1.6, $fn = 20);
-                translate([DIE_MM + 0.2, DIE_MM / 2, BASE_MM * 0.6])
+                translate([offset + span + 0.2, SQUARE_MM / 2, BASE_MM * 0.6])
                     rotate([0, -90, 0]) cylinder(h = 2.0, d = 1.6, $fn = 20);
             }
         }
         if (INCLUDE_BRACKET) {
-            translate([DIE_MM / 2, DIE_MM / 2, 0])
+            translate([SQUARE_MM / 2, SQUARE_MM / 2, 0])
                 universal_bracket_plate();
         }
     }
@@ -1114,10 +1191,15 @@ air_cooler_assembly();`;
             el.btnOpenScad.addEventListener('click', () => { el.scadCode.textContent = generateOpenSCAD(); el.scadModal.classList.remove('hidden'); el.scadModal.classList.add('flex'); });
             el.btnCloseScad.addEventListener('click', () => { el.scadModal.classList.add('hidden'); el.scadModal.classList.remove('flex'); });
             el.btnCopyScad.addEventListener('click', () => copyText(el.scadCode.textContent, 'Copied OpenSCAD'));
-            el.btnDownloadScad.addEventListener('click', () => downloadBlob(generateOpenSCAD(), 'nanopipe_air_cooler_v37.scad', 'text/plain'));
+            el.btnDownloadScad.addEventListener('click', () => downloadBlob(generateOpenSCAD(), 'nanopipe_cooler_v39.scad', 'text/plain'));
             el.btnCopyJson.addEventListener('click', () => copyText(JSON.stringify({ state, results }, null, 2), 'Copied JSON'));
             el.btnDownloadCsv.addEventListener('click', () => {
-                downloadBlob(`metric,value\nmode,${state.coolingMode}\nTj_C,${results.Tj.toFixed(2)}\nstress_MPa,${results.thermalStressMPa.toFixed(1)}\ndp_Pa,${results.dpPa.toFixed(2)}`, 'nanopipe_air_v37.csv', 'text/csv');
+                const spec = results.spec || getBracketGridSpec();
+                downloadBlob(
+                    `metric,value\nmode,${state.coolingMode}\nsocket,${state.socketKey}\nbracket_square_mm,${spec.bracketSquareMm.toFixed(2)}\ngrid_nx,${spec.gridNx}\ngrid_ny,${spec.gridNy}\nTj_C,${results.Tj.toFixed(2)}\nstress_MPa,${results.thermalStressMPa.toFixed(1)}\ndp_Pa,${results.dpPa.toFixed(2)}`,
+                    'nanopipe_v39.csv',
+                    'text/csv'
+                );
                 showToast('Exported CSV');
             });
             window.addEventListener('resize', resizeCanvas);
