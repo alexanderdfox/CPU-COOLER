@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CPU Heat Block Thermal Heat Map Simulator</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <!-- Three.js & OrbitControls via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            eng: {
+              bg: '#090d14',
+              panel: '#0f1623',
+              card: '#141d2e',
+              border: '#22304a',
+              accent: '#38bdf8',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #090d14;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    /* Custom sleek scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #090d14; }
+    ::-webkit-scrollbar-thumb { background: #26354f; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3b5278; }
+
+    /* Custom range sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #090d14;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
+      transition: transform 0.1s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #090d14;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Toast Notification Banner (No alert()) -->
+  <div id="toast" class="fixed top-4 right-4 z-50 hidden transform transition-all duration-300 bg-slate-900 border border-sky-500/40 text-slate-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-sm max-w-sm">
+    <span id="toast-icon" class="text-sky-400">●</span>
+    <span id="toast-msg">Notification</span>
+  </div>
+
+  <!-- Top Header -->
+  <header class="border-b border-eng-border bg-eng-panel/90 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 via-rose-500 to-sky-500 flex items-center justify-center shadow-lg shadow-orange-500/20">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight">
+            CPU Heat Block Thermal Simulator
+          </h1>
+          <p class="text-[11px] text-slate-400 font-mono">
+            2D/3D Steady-State Diffusion &bull; STL Auto-Scaler &bull; WebGL
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btn-reset-mesh" class="px-3 py-2 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition flex items-center gap-1.5" title="Restore default finned cold-plate mesh">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Default Mesh
+        </button>
+        <button id="btn-export-png" class="px-3 py-2 text-xs font-semibold rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Export 2D PNG
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 py-4 flex flex-col gap-4">
+
+    <!-- Metrics Dashboard Strip -->
+    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3" aria-label="Thermal Metrics Dashboard">
+      <div class="bg-eng-card border border-eng-border rounded-xl p-3 flex flex-col justify-between">
+        <span class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">Peak Surface Temp</span>
+        <div class="mt-1 flex items-baseline gap-1.5">
+          <span id="metric-peak" class="text-2xl font-mono font-bold text-rose-400">--</span>
+          <span class="text-xs text-slate-400 font-mono">&deg;C</span>
+        </div>
+      </div>
+
+      <div class="bg-eng-card border border-eng-border rounded-xl p-3 flex flex-col justify-between">
+        <span class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">Avg Surface Temp</span>
+        <div class="mt-1 flex items-baseline gap-1.5">
+          <span id="metric-avg" class="text-2xl font-mono font-bold text-amber-300">--</span>
+          <span class="text-xs text-slate-400 font-mono">&deg;C</span>
+        </div>
+      </div>
+
+      <div class="bg-eng-card border border-eng-border rounded-xl p-3 flex flex-col justify-between">
+        <span class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">Base &Delta;T (Spread)</span>
+        <div class="mt-1 flex items-baseline gap-1.5">
+          <span id="metric-dt" class="text-2xl font-mono font-bold text-sky-400">--</span>
+          <span class="text-xs text-slate-400 font-mono">&deg;C</span>
+        </div>
+      </div>
+
+      <div class="bg-eng-card border border-eng-border rounded-xl p-3 flex flex-col justify-between">
+        <span class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">Est. Junction (Tj)</span>
+        <div class="mt-1 flex items-baseline gap-1.5">
+          <span id="metric-tj" class="text-2xl font-mono font-bold text-orange-400">--</span>
+          <span class="text-xs text-slate-400 font-mono">&deg;C</span>
+        </div>
+      </div>
+
+      <div class="bg-eng-card border border-eng-border rounded-xl p-3 flex flex-col justify-between col-span-2 sm:col-span-1">
+        <span class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">Effective R_th</span>
+        <div class="mt-1 flex items-baseline gap-1.5">
+          <span id="metric-rth" class="text-2xl font-mono font-bold text-emerald-400">--</span>
+          <span class="text-xs text-slate-400 font-mono">&deg;C/W</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Workspace Grid: Left Controls + Right Visualizers -->
+    <div class="flex-1 grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+
+      <!-- Left Sidebar Controls -->
+      <aside class="xl:col-span-3 flex flex-col gap-4">
+
+        <!-- STL Upload & Socket Scaling -->
+        <div class="bg-eng-panel border border-eng-border rounded-xl p-4 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-300">Geometry &amp; Socket Scale</h2>
+            <span id="mesh-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-sky-300 border border-slate-700">Default Finned</span>
+          </div>
+
+          <!-- Dropzone -->
+          <div id="stl-dropzone" class="border-2 border-dashed border-slate-700 hover:border-sky-500/70 bg-slate-900/60 hover:bg-slate-900 rounded-xl p-4 text-center cursor-pointer transition">
+            <input type="file" id="stl-file-input" accept=".stl" class="hidden" />
+            <svg class="w-6 h-6 mx-auto text-slate-400 mb-1.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
+            <p class="text-xs text-slate-300 font-medium">Drop Binary/ASCII <span class="text-sky-400 font-mono">.STL</span> here</p>
+            <p class="text-[10px] text-slate-500 mt-0.5">or click to browse local file</p>
+          </div>
+
+          <!-- Socket Footprint Preset -->
+          <div>
+            <label for="socket-preset" class="block text-xs text-slate-400 mb-1">CPU Socket IHS Footprint</label>
+            <select id="socket-preset" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-sky-500">
+              <option value="AM5">AMD AM5 (40.0 &times; 40.0 mm)</option>
+              <option value="LGA1700">Intel LGA 1700/1851 (37.5 &times; 45.0 mm)</option>
+              <option value="TR">AMD Threadripper sTR5 (58.5 &times; 75.4 mm)</option>
+              <option value="CUSTOM">Custom Dimensions (mm)</option>
+            </select>
+          </div>
+
+          <div id="custom-dims-row" class="hidden grid grid-cols-2 gap-2">
+            <div>
+              <label for="custom-w" class="block text-[10px] text-slate-400 mb-1">Width X (mm)</label>
+              <input type="number" id="custom-w" value="40" min="15" max="120" step="0.5" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono text-white" />
+            </div>
+            <div>
+              <label for="custom-d" class="block text-[10px] text-slate-400 mb-1">Depth Y (mm)</label>
+              <input type="number" id="custom-d" value="40" min="15" max="120" step="0.5" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono text-white" />
+            </div>
+          </div>
+
+          <p id="mesh-stats" class="text-[10px] font-mono text-slate-400 leading-relaxed">
+            Scaled: 40.0 &times; 40.0 mm &bull; Tris: --
+          </p>
+        </div>
+
+        <!-- Cooling & Thermal Controls -->
+        <div class="bg-eng-panel border border-eng-border rounded-xl p-4 flex flex-col gap-4">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-300">Thermal &amp; Cooling Controls</h2>
+
+          <!-- Air vs Water Toggle -->
+          <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-900 rounded-xl border border-slate-800">
+            <button id="btn-cool-air" class="py-2 rounded-lg text-xs font-semibold transition bg-slate-800 text-slate-400 hover:text-white">
+              Air Cooling
+            </button>
+            <button id="btn-cool-water" class="py-2 rounded-lg text-xs font-semibold transition bg-sky-500 text-slate-950 shadow">
+              Water Cooling
+            </button>
+          </div>
+
+          <!-- TDP Slider -->
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="text-slate-400">CPU TDP</span>
+              <span id="val-tdp" class="font-mono font-semibold text-slate-100">170 W</span>
+            </div>
+            <input type="range" id="slider-tdp" min="65" max="350" step="5" value="170" class="w-full" />
+          </div>
+
+          <!-- Ambient / Coolant Slider -->
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <span id="label-ambient" class="text-slate-400">Coolant Temp</span>
+              <span id="val-ambient" class="font-mono font-semibold text-slate-100">28 &deg;C</span>
+            </div>
+            <input type="range" id="slider-ambient" min="15" max="45" step="1" value="28" class="w-full" />
+          </div>
+
+          <!-- Flow / Fan RPM Slider -->
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <span id="label-flow" class="text-slate-400">Pump Flow Rate</span>
+              <span id="val-flow" class="font-mono font-semibold text-slate-100">75 %</span>
+            </div>
+            <input type="range" id="slider-flow" min="20" max="100" step="5" value="75" class="w-full" />
+          </div>
+
+          <!-- Heat Spread Pattern -->
+          <div>
+            <label for="heat-pattern" class="block text-xs text-slate-400 mb-1">Heat Spread Pattern</label>
+            <select id="heat-pattern" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-sky-500">
+              <option value="centered">Centered Monolithic Die</option>
+              <option value="dual_ccd" selected>Dual CCD / Offset Chiplet</option>
+              <option value="multicore">Multi-Core Hotspot Array</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Visualization Options -->
+        <div class="bg-eng-panel border border-eng-border rounded-xl p-4 flex flex-col gap-3">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-300">Display Options</h2>
+
+          <div>
+            <label for="colormap-select" class="block text-xs text-slate-400 mb-1">Thermal Colormap</label>
+            <select id="colormap-select" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-sky-500">
+              <option value="inferno" selected>Inferno (Perceptual)</option>
+              <option value="turbo">Turbo (High Contrast)</option>
+              <option value="jet">Jet (Classic Rainbow)</option>
+              <option value="viridis">Viridis (Colorblind Safe)</option>
+            </select>
+          </div>
+
+          <label class="flex items-center justify-between text-xs text-slate-300 cursor-pointer pt-1">
+            <span>Wireframe Overlay (3D)</span>
+            <input type="checkbox" id="chk-wireframe" class="w-4 h-4 accent-sky-500 rounded cursor-pointer" />
+          </label>
+
+          <label class="flex items-center justify-between text-xs text-slate-300 cursor-pointer">
+            <span>Hotspot Markers (2D &amp; 3D)</span>
+            <input type="checkbox" id="chk-hotspots" checked class="w-4 h-4 accent-sky-500 rounded cursor-pointer" />
+          </label>
+
+          <label class="flex items-center justify-between text-xs text-slate-300 cursor-pointer">
+            <span>Isotherm Contours (2D)</span>
+            <input type="checkbox" id="chk-isotherms" checked class="w-4 h-4 accent-sky-500 rounded cursor-pointer" />
+          </label>
+        </div>
+
+      </aside>
+
+      <!-- Right Visualizers: 3D View + 2D Contour View -->
+      <section class="xl:col-span-9 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <!-- 3D Three.js Viewport -->
+        <div class="lg:col-span-7 bg-eng-panel border border-eng-border rounded-xl overflow-hidden flex flex-col min-h-[420px] lg:min-h-[560px]">
+          <div class="px-4 py-2.5 border-b border-eng-border flex items-center justify-between bg-slate-900/50">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-200">3D Thermal Mesh (Three.js)</h2>
+            </div>
+            <span class="text-[10px] font-mono text-slate-400">Drag: Orbit &bull; Scroll: Zoom &bull; Right-Drag: Pan</span>
+          </div>
+          <div id="three-container" class="relative flex-1 w-full bg-[#06090f] overflow-hidden">
+            <!-- Three.js Canvas injected here -->
+            <div id="three-fallback" class="hidden absolute inset-0 flex items-center justify-center p-6 text-center text-xs text-slate-400">
+              WebGL context could not be initialized. Please check hardware acceleration or use the 2D Heat Map view.
+            </div>
+          </div>
+        </div>
+
+        <!-- Synchronized 2D Heat Map (HTML5 Canvas) -->
+        <div class="lg:col-span-5 bg-eng-panel border border-eng-border rounded-xl overflow-hidden flex flex-col min-h-[420px] lg:min-h-[560px]">
+          <div class="px-4 py-2.5 border-b border-eng-border flex items-center justify-between bg-slate-900/50">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-200">2D Contour Map (XY mm)</h2>
+            <span id="label-2d-res" class="text-[10px] font-mono text-slate-400">Hover for probe</span>
+          </div>
+
+          <div class="flex-1 p-3 sm:p-4 flex items-center justify-center gap-3 relative bg-[#070b12]">
+            <!-- 2D Canvas Wrapper -->
+            <div id="canvas-2d-wrap" class="relative flex-1 h-full flex items-center justify-center min-h-[320px]">
+              <canvas id="heatmap-2d" class="rounded-lg shadow-inner border border-slate-800 cursor-crosshair max-w-full max-h-full"></canvas>
+
+              <!-- Floating Probe Tooltip -->
+              <div id="probe-tooltip" class="hidden pointer-events-none absolute z-20 bg-slate-950/95 border border-sky-500/50 rounded-lg px-2.5 py-1.5 shadow-xl text-[11px] font-mono text-slate-100 whitespace-nowrap">
+                <div id="probe-coords" class="text-slate-400">X: 0.0 mm, Y: 0.0 mm</div>
+                <div id="probe-temp" class="text-sky-300 font-semibold">Temp: 0.0 &deg;C</div>
+              </div>
+            </div>
+
+            <!-- Vertical Color Bar Legend -->
+            <div class="flex flex-col items-center h-[85%] justify-between py-1 select-none">
+              <span id="legend-max" class="text-[10px] font-mono font-semibold text-rose-300">--&deg;</span>
+              <div class="relative flex-1 w-4 my-1.5 rounded-full overflow-hidden border border-slate-700 shadow-inner">
+                <canvas id="legend-canvas" width="16" height="200" class="w-full h-full block"></canvas>
+              </div>
+              <span id="legend-avg" class="text-[9px] font-mono text-amber-300 my-0.5">Avg</span>
+              <span id="legend-min" class="text-[10px] font-mono font-semibold text-sky-300">--&deg;</span>
+            </div>
+          </div>
+
+          <div class="px-4 py-2 border-t border-eng-border bg-slate-900/40 flex items-center justify-between text-[10px] text-slate-400 font-mono">
+            <span>Dashed box: Silicon die footprint</span>
+            <span id="legend-cooling-mode">Water &bull; 75%</span>
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. STATE & CONSTANTS
+    // =========================================================================
+    const SOCKETS = {
+      AM5:     { name: 'AM5', width: 40.0, depth: 40.0 },
+      LGA1700: { name: 'LGA 1700/1851', width: 37.5, depth: 45.0 },
+      TR:      { name: 'Threadripper sTR5', width: 58.5, depth: 75.4 },
+      CUSTOM:  { name: 'Custom', width: 40.0, depth: 40.0 }
+    };
+
+    const GRID_RES = 84; // 2D thermal solver grid resolution (GRID_RES x GRID_RES)
+
+    const state = {
+      cooling: 'water',       // 'air' | 'water'
+      tdp: 170,               // Watts (65-350)
+      ambient: 28,            // °C (15-45)
+      flow: 75,               // % (20-100)
+      pattern: 'dual_ccd',    // 'centered' | 'dual_ccd' | 'multicore'
+      colormap: 'inferno',    // 'inferno' | 'turbo' | 'jet' | 'viridis'
+      socket: 'AM5',
+      widthMm: 40.0,
+      depthMm: 40.0,
+      showWireframe: false,
+      showHotspots: true,
+      showIsotherms: true,
+      // Solver output
+      tempGrid: new Float32Array(GRID_RES * GRID_RES),
+      minTemp: 30,
+      maxTemp: 70,
+      avgTemp: 45,
+      baseDeltaT: 15,
+      junctionTemp: 80,
+      effectiveRth: 0.12,
+      hotspots: [],           // Array of { xNorm, yNorm, label, temp }
+      dieRects: [],           // Normalized die rectangles for 2D overlay
+      meshName: 'Default Finned'
+    };
+
+    // Toast helper (replaces alert())
+    let toastTimer = null;
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      const icon = document.getElementById('toast-icon');
+      const text = document.getElementById('toast-msg');
+      text.textContent = msg;
+      icon.className = isError ? 'text-rose-400' : 'text-sky-400';
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3400);
+    }
+
+    // =========================================================================
+    // 2. COLORMAPS (Inferno, Turbo, Jet, Viridis)
+    // =========================================================================
+    const COLORMAP_STOPS = {
+      inferno: [
+        [0.00, [0, 0, 4]],
+        [0.20, [40, 11, 84]],
+        [0.40, [101, 21, 110]],
+        [0.60, [159, 42, 99]],
+        [0.80, [212, 72, 66]],
+        [0.92, [245, 125, 21]],
+        [1.00, [252, 255, 164]]
+      ],
+      viridis: [
+        [0.00, [68, 1, 84]],
+        [0.25, [59, 82, 139]],
+        [0.50, [33, 145, 140]],
+        [0.75, [94, 201, 98]],
+        [1.00, [253, 231, 37]]
+      ],
+      jet: [
+        [0.00, [0, 0, 131]],
+        [0.15, [0, 60, 200]],
+        [0.35, [0, 200, 255]],
+        [0.55, [120, 255, 100]],
+        [0.75, [255, 200, 0]],
+        [0.90, [255, 60, 0]],
+        [1.00, [140, 0, 0]]
+      ],
+      turbo: [
+        [0.00, [48, 18, 59]],
+        [0.18, [68, 92, 204]],
+        [0.36, [40, 188, 235]],
+        [0.54, [118, 240, 110]],
+        [0.72, [242, 198, 55]],
+        [0.88, [239, 91, 29]],
+        [1.00, [122, 4, 3]]
+      ]
+    };
+
+    function sampleColormap(t, mapName = state.colormap) {
+      const clamped = Math.max(0, Math.min(1, t));
+      const stops = COLORMAP_STOPS[mapName] || COLORMAP_STOPS.inferno;
+      for (let i = 0; i < stops.length - 1; i++) {
+        const [t0, c0] = stops[i];
+        const [t1, c1] = stops[i + 1];
+        if (clamped >= t0 && clamped <= t1) {
+          const f = (clamped - t0) / (t1 - t0);
+          return [
+            Math.round(c0[0] + (c1[0] - c0[0]) * f),
+            Math.round(c0[1] + (c1[1] - c0[1]) * f),
+            Math.round(c0[2] + (c1[2] - c0[2]) * f)
+          ];
+        }
+      }
+      return stops[stops.length - 1][1];
+    }
+
+    // =========================================================================
+    // 3. THERMAL SOLVER (2D Steady-State Diffusion / Gaussian Hotspot Model)
+    // =========================================================================
+    function getHeatSources(pattern) {
+      if (pattern === 'centered') {
+        return {
+          sources: [
+            { x: 0.0, y: 0.0, sigmaX: 0.16, sigmaY: 0.18, weight: 1.0, label: 'Core Die' }
+          ],
+          rects: [
+            { x: -0.18, y: -0.22, w: 0.36, h: 0.44 }
+          ]
+        };
+      }
+      if (pattern === 'dual_ccd') {
+        return {
+          sources: [
+            { x: -0.19, y: 0.14, sigmaX: 0.11, sigmaY: 0.14, weight: 0.62, label: 'CCD 0' },
+            { x:  0.19, y: 0.14, sigmaX: 0.11, sigmaY: 0.14, weight: 0.54, label: 'CCD 1' },
+            { x:  0.00, y: -0.18, sigmaX: 0.15, sigmaY: 0.10, weight: 0.24, label: 'IOD' }
+          ],
+          rects: [
+            { x: -0.31, y: 0.02, w: 0.24, h: 0.24 },
+            { x:  0.07, y: 0.02, w: 0.24, h: 0.24 },
+            { x: -0.18, y: -0.26, w: 0.36, h: 0.16 }
+          ]
+        };
+      }
+      // multicore
+      return {
+        sources: [
+          { x: -0.22, y: -0.16, sigmaX: 0.09, sigmaY: 0.09, weight: 0.34, label: 'C0' },
+          { x:  0.22, y: -0.16, sigmaX: 0.09, sigmaY: 0.09, weight: 0.36, label: 'C1' },
+          { x: -0.22, y:  0.16, sigmaX: 0.09, sigmaY: 0.09, weight: 0.32, label: 'C2' },
+          { x:  0.22, y:  0.16, sigmaX: 0.09, sigmaY: 0.09, weight: 0.40, label: 'C3' },
+          { x:  0.00, y:  0.00, sigmaX: 0.12, sigmaY: 0.12, weight: 0.44, label: 'P-Core' }
+        ],
+        rects: [
+          { x: -0.32, y: -0.26, w: 0.64, h: 0.52 }
+        ]
+      };
+    }
+
+    function solveThermal() {
+      const flowFactor = state.flow / 100; // 0.2..1.0
+      // Effective cooler thermal resistance R_th (°C/W)
+      let rthBase;
+      if (state.cooling === 'air') {
+        // Air cooling: 0.25 - 0.45 °C/W depending on fan RPM
+        rthBase = 0.45 - 0.20 * flowFactor;
+      } else {
+        // Water cooling: 0.08 - 0.18 °C/W depending on pump flow rate
+        rthBase = 0.18 - 0.10 * flowFactor;
+      }
+      // Slight scaling benefit for larger IHS area
+      const areaRef = 1600; // 40x40 mm^2
+      const area = state.widthMm * state.depthMm;
+      const areaScale = Math.pow(areaRef / Math.max(400, area), 0.18);
+      state.effectiveRth = rthBase * areaScale;
+
+      const avgRise = state.tdp * state.effectiveRth * 0.62;
+      const peakGain = (state.tdp / 170) * (state.cooling === 'air' ? 28 : 22) * (1.15 - 0.25 * flowFactor);
+
+      const { sources, rects } = getHeatSources(state.pattern);
+      state.dieRects = rects;
+
+      let minT = Infinity;
+      let maxT = -Infinity;
+      let sumT = 0;
+
+      for (let iy = 0; iy < GRID_RES; iy++) {
+        const yNorm = (iy / (GRID_RES - 1)) - 0.5; // -0.5 .. 0.5
+        for (let ix = 0; ix < GRID_RES; ix++) {
+          const xNorm = (ix / (GRID_RES - 1)) - 0.5; // -0.5 .. 0.5
+
+          // Edge convective cooling drop-off
+          const edgeDist = Math.max(Math.abs(xNorm), Math.abs(yNorm)) * 2.0; // 0 center .. 1 edge
+          const convectiveFactor = 1.0 - 0.34 * Math.pow(edgeDist, 2.2);
+
+          // Gaussian heat spreading from active dies
+          let heat = 0;
+          for (let s = 0; s < sources.length; s++) {
+            const src = sources[s];
+            const dx = (xNorm - src.x) / src.sigmaX;
+            const dy = (yNorm - src.y) / src.sigmaY;
+            heat += src.weight * Math.exp(-0.5 * (dx * dx + dy * dy));
+          }
+
+          const temp = state.ambient + avgRise * convectiveFactor + peakGain * heat;
+          state.tempGrid[iy * GRID_RES + ix] = temp;
+
+          if (temp < minT) minT = temp;
+          if (temp > maxT) maxT = temp;
+          sumT += temp;
+        }
+      }
+
+      state.minTemp = minT;
+      state.maxTemp = maxT;
+      state.avgTemp = sumT / (GRID_RES * GRID_RES);
+      state.baseDeltaT = maxT - minT;
+      // Junction temp includes TIM / die-to-IHS thermal resistance
+      state.junctionTemp = maxT + (state.tdp * 0.065);
+
+      // Compute hotspot marker temperatures
+      state.hotspots = sources.map(src => ({
+        xNorm: src.x,
+        yNorm: src.y,
+        label: src.label,
+        temp: sampleTempNormalized(src.x, src.y)
+      }));
+    }
+
+    function sampleTempNormalized(xNorm, yNorm) {
+      const fx = Math.max(0, Math.min(1, xNorm + 0.5)) * (GRID_RES - 1);
+      const fy = Math.max(0, Math.min(1, yNorm + 0.5)) * (GRID_RES - 1);
+      const x0 = Math.floor(fx), y0 = Math.floor(fy);
+      const x1 = Math.min(GRID_RES - 1, x0 + 1);
+      const y1 = Math.min(GRID_RES - 1, y0 + 1);
+      const dx = fx - x0, dy = fy - y0;
+
+      const t00 = state.tempGrid[y0 * GRID_RES + x0];
+      const t10 = state.tempGrid[y0 * GRID_RES + x1];
+      const t01 = state.tempGrid[y1 * GRID_RES + x0];
+      const t11 = state.tempGrid[y1 * GRID_RES + x1];
+
+      return (t00 * (1 - dx) + t10 * dx) * (1 - dy) + (t01 * (1 - dx) + t11 * dx) * dy;
+    }
+
+    // =========================================================================
+    // 4. THREE.JS 3D SCENE & STL PARSER
+    // =========================================================================
+    let scene, camera, renderer, controls;
+    let heatBlockMesh = null;
+    let wireframeMesh = null;
+    let hotspotGroup = null;
+    let threeInitialized = false;
+
+    function initThree() {
+      const container = document.getElementById('three-container');
+      const fallback = document.getElementById('three-fallback');
+      try {
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x06090f);
+
+        const w = container.clientWidth || 600;
+        const h = container.clientHeight || 480;
+        camera = new THREE.PerspectiveCamera(40, w / h, 0.5, 1000);
+        camera.position.set(52, 46, 58);
+
+        renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: false });
+        renderer.setSize(w, h);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        container.appendChild(renderer.domElement);
+
+        if (typeof THREE.OrbitControls !== 'undefined') {
+          controls = new THREE.OrbitControls(camera, renderer.domElement);
+          controls.enableDamping = true;
+          controls.dampingFactor = 0.08;
+          controls.minDistance = 20;
+          controls.maxDistance = 220;
+        }
+
+        // Studio lighting
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+        scene.add(ambientLight);
+        const dir1 = new THREE.DirectionalLight(0xffffff, 0.75);
+        dir1.position.set(60, 100, 50);
+        scene.add(dir1);
+        const dir2 = new THREE.DirectionalLight(0x88ccff, 0.35);
+        dir2.position.set(-50, 40, -60);
+        scene.add(dir2);
+
+        // Reference millimeter grid plane
+        const gridHelper = new THREE.GridHelper(100, 20, 0x22304a, 0x131c2b);
+        gridHelper.position.y = -0.2;
+        scene.add(gridHelper);
+
+        hotspotGroup = new THREE.Group();
+        scene.add(hotspotGroup);
+
+        threeInitialized = true;
+        buildDefaultHeatBlock();
+
+        window.addEventListener('resize', onResizeThree);
+        animateThree();
+      } catch (err) {
+        console.error('Three.js init error:', err);
+        fallback.classList.remove('hidden');
+      }
+    }
+
+    function onResizeThree() {
+      if (!threeInitialized) return;
+      const container = document.getElementById('three-container');
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      if (w > 0 && h > 0) {
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      }
+    }
+
+    function animateThree() {
+      if (!threeInitialized) return;
+      requestAnimationFrame(animateThree);
+      if (controls) controls.update();
+      renderer.render(scene, camera);
+    }
+
+    // Build default curved/finned CPU cold-plate mesh
+    function buildDefaultHeatBlock() {
+      const segX = 64, segZ = 64;
+      const baseH = 5.0;
+      const finH = 7.5;
+      const geo = new THREE.PlaneGeometry(1, 1, segX, segZ);
+      geo.rotateX(-Math.PI / 2);
+
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i); // -0.5..0.5
+        const z = pos.getZ(i); // -0.5..0.5
+        // Gentle crowned cold-plate dome + machined cooling micro-fins
+        const r2 = x * x + z * z;
+        const dome = Math.max(0, 1 - r2 * 2.2) * 1.4;
+        const edgeMask = (Math.abs(x) < 0.44 && Math.abs(z) < 0.44) ? 1.0 : 0.0;
+        const fins = edgeMask * (0.5 + 0.5 * Math.sin(x * Math.PI * 22)) * finH * Math.max(0.25, 1 - r2 * 1.4);
+        const rim = (Math.abs(x) > 0.46 || Math.abs(z) > 0.46) ? -1.8 : 0;
+        pos.setY(i, baseH + dome + fins + rim);
+      }
+      geo.computeVertexNormals();
+      state.meshName = 'Default Finned';
+      applyMeshGeometry(geo);
+    }
+
+    // Normalize & scale any BufferGeometry to match the selected CPU socket footprint
+    function applyMeshGeometry(rawGeo) {
+      if (heatBlockMesh) {
+        scene.remove(heatBlockMesh);
+        heatBlockMesh.geometry.dispose();
+        heatBlockMesh.material.dispose();
+      }
+      if (wireframeMesh) {
+        scene.remove(wireframeMesh);
+        wireframeMesh.geometry.dispose();
+        wireframeMesh.material.dispose();
+      }
+
+      rawGeo.computeBoundingBox();
+      const box = rawGeo.boundingBox;
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      box.getSize(size);
+      box.getCenter(center);
+
+      // Center on XZ, sit on Y=0
+      rawGeo.translate(-center.x, -box.min.y, -center.z);
+
+      const scaleX = state.widthMm / (size.x || 1);
+      const scaleZ = state.depthMm / (size.z || 1);
+      // Keep vertical scale reasonable
+      const targetHeight = Math.min(22, Math.max(6, (size.y / Math.max(size.x, size.z, 0.001)) * Math.max(state.widthMm, state.depthMm)));
+      const scaleY = size.y > 0.0001 ? targetHeight / size.y : 1;
+
+      rawGeo.scale(scaleX, scaleY, scaleZ);
+      rawGeo.computeBoundingBox();
+      rawGeo.computeVertexNormals();
+
+      const count = rawGeo.attributes.position.count;
+      const colors = new Float32Array(count * 3);
+      rawGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+      const mat = new THREE.MeshStandardMaterial({
+        vertexColors: true,
+        roughness: 0.42,
+        metalness: 0.35,
+        side: THREE.DoubleSide
+      });
+
+      heatBlockMesh = new THREE.Mesh(rawGeo, mat);
+      scene.add(heatBlockMesh);
+
+      const wireMat = new THREE.MeshBasicMaterial({
+        color: 0xffffff,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.16
+      });
+      wireframeMesh = new THREE.Mesh(rawGeo, wireMat);
+      wireframeMesh.visible = state.showWireframe;
+      scene.add(wireframeMesh);
+
+      const triCount = rawGeo.index ? rawGeo.index.count / 3 : count / 3;
+      document.getElementById('mesh-badge').textContent = state.meshName;
+      document.getElementById('mesh-stats').textContent =
+        `Scaled: ${state.widthMm.toFixed(1)} × ${state.depthMm.toFixed(1)} mm • Tris: ${Math.round(triCount).toLocaleString()}`;
+
+      update3DVertexColors();
+      update3DHotspots();
+    }
+
+    function update3DVertexColors() {
+      if (!heatBlockMesh) return;
+      const geo = heatBlockMesh.geometry;
+      const pos = geo.attributes.position;
+      const col = geo.attributes.color;
+      const span = Math.max(0.01, state.maxTemp - state.minTemp);
+
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const z = pos.getZ(i);
+        const xNorm = x / state.widthMm; // -0.5..0.5
+        const yNorm = z / state.depthMm; // -0.5..0.5
+        const tVal = sampleTempNormalized(xNorm, yNorm);
+        const norm = (tVal - state.minTemp) / span;
+        const [r, g, b] = sampleColormap(norm);
+        col.setXYZ(i, r / 255, g / 255, b / 255);
+      }
+      col.needsUpdate = true;
+    }
+
+    function update3DHotspots() {
+      if (!hotspotGroup) return;
+      while (hotspotGroup.children.length > 0) {
+        const c = hotspotGroup.children.pop();
+        if (c.geometry) c.geometry.dispose();
+        if (c.material) c.material.dispose();
+      }
+      if (!state.showHotspots || !heatBlockMesh) return;
+
+      heatBlockMesh.geometry.computeBoundingBox();
+      const topY = heatBlockMesh.geometry.boundingBox.max.y + 1.8;
+
+      state.hotspots.forEach(hs => {
+        const sphere = new THREE.Mesh(
+          new THREE.SphereGeometry(1.15, 16, 16),
+          new THREE.MeshBasicMaterial({ color: 0xffffff })
+        );
+        sphere.position.set(hs.xNorm * state.widthMm, topY, hs.yNorm * state.depthMm);
+        hotspotGroup.add(sphere);
+
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(1.6, 2.2, 24),
+          new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide })
+        );
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.set(hs.xNorm * state.widthMm, topY - 0.1, hs.yNorm * state.depthMm);
+        hotspotGroup.add(ring);
+      });
+    }
+
+    // Binary + ASCII STL Parser
+    function parseSTL(arrayBuffer) {
+      const dataView = new DataView(arrayBuffer);
+      const isBinary = checkBinarySTL(dataView, arrayBuffer.byteLength);
+
+      if (isBinary) {
+        const faces = dataView.getUint32(80, true);
+        const vertices = new Float32Array(faces * 9);
+        let offset = 84;
+        for (let i = 0; i < faces; i++) {
+          offset += 12; // skip normal
+          for (let v = 0; v < 3; v++) {
+            const idx = i * 9 + v * 3;
+            vertices[idx]     = dataView.getFloat32(offset, true);
+            vertices[idx + 1] = dataView.getFloat32(offset + 8, true); // swap Z-up to Y-up
+            vertices[idx + 2] = dataView.getFloat32(offset + 4, true);
+            offset += 12;
+          }
+          offset += 2; // attribute byte count
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
+        return geo;
+      } else {
+        const decoder = new TextDecoder('utf-8');
+        const text = decoder.decode(arrayBuffer);
+        const vertexPattern = /vertex\s+([-+]?[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?)\s+([-+]?[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?)\s+([-+]?[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?)/g;
+        const arr = [];
+        let match;
+        while ((match = vertexPattern.exec(text)) !== null) {
+          arr.push(parseFloat(match[1]), parseFloat(match[3]), parseFloat(match[2]));
+        }
+        if (arr.length === 0) throw new Error('No triangles found in ASCII STL');
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
+        return geo;
+      }
+    }
+
+    function checkBinarySTL(dataView, byteLength) {
+      if (byteLength < 84) return false;
+      const faces = dataView.getUint32(80, true);
+      return (84 + faces * 50) === byteLength;
+    }
+
+    function handleSTLFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const geo = parseSTL(e.target.result);
+          state.meshName = file.name.length > 16 ? file.name.slice(0, 14) + '..' : file.name;
+          applyMeshGeometry(geo);
+          showToast(`Loaded "${file.name}" and scaled to ${state.widthMm}×${state.depthMm} mm`);
+        } catch (err) {
+          console.error(err);
+          showToast('Failed to parse STL file. Ensure valid binary or ASCII STL.', true);
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    // =========================================================================
+    // 5. SYNCHRONIZED 2D HEAT MAP (HTML5 Canvas)
+    // =========================================================================
+    const canvas2D = document.getElementById('heatmap-2d');
+    const ctx2D = canvas2D.getContext('2d');
+    const legendCanvas = document.getElementById('legend-canvas');
+    const legendCtx = legendCanvas.getContext('2d');
+
+    function renderLegendBar() {
+      const w = legendCanvas.width;
+      const h = legendCanvas.height;
+      const img = legendCtx.createImageData(w, h);
+      for (let y = 0; y < h; y++) {
+        const t = 1 - y / (h - 1);
+        const [r, g, b] = sampleColormap(t);
+        for (let x = 0; x < w; x++) {
+          const idx = (y * w + x) * 4;
+          img.data[idx] = r;
+          img.data[idx + 1] = g;
+          img.data[idx + 2] = b;
+          img.data[idx + 3] = 255;
+        }
+      }
+      legendCtx.putImageData(img, 0, 0);
+      document.getElementById('legend-max').textContent = `${state.maxTemp.toFixed(1)}°`;
+      document.getElementById('legend-avg').textContent = `${state.avgTemp.toFixed(1)}°`;
+      document.getElementById('legend-min').textContent = `${state.minTemp.toFixed(1)}°`;
+    }
+
+    function render2DHeatmap() {
+      const wrap = document.getElementById('canvas-2d-wrap');
+      const availW = Math.max(240, wrap.clientWidth - 8);
+      const availH = Math.max(240, wrap.clientHeight - 8);
+      const aspect = state.widthMm / state.depthMm;
+
+      let cw = availW, ch = cw / aspect;
+      if (ch > availH) {
+        ch = availH;
+        cw = ch * aspect;
+      }
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas2D.width = Math.round(cw * dpr);
+      canvas2D.height = Math.round(ch * dpr);
+      canvas2D.style.width = `${Math.round(cw)}px`;
+      canvas2D.style.height = `${Math.round(ch)}px`;
+
+      ctx2D.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Render thermal field onto offscreen grid image and scale smoothly
+      const off = document.createElement('canvas');
+      off.width = GRID_RES;
+      off.height = GRID_RES;
+      const oCtx = off.getContext('2d');
+      const img = oCtx.createImageData(GRID_RES, GRID_RES);
+      const span = Math.max(0.01, state.maxTemp - state.minTemp);
+
+      for (let iy = 0; iy < GRID_RES; iy++) {
+        for (let ix = 0; ix < GRID_RES; ix++) {
+          const val = state.tempGrid[iy * GRID_RES + ix];
+          const t = (val - state.minTemp) / span;
+          const [r, g, b] = sampleColormap(t);
+          const idx = (iy * GRID_RES + ix) * 4;
+          img.data[idx] = r;
+          img.data[idx + 1] = g;
+          img.data[idx + 2] = b;
+          img.data[idx + 3] = 255;
+        }
+      }
+      oCtx.putImageData(img, 0, 0);
+
+      ctx2D.imageSmoothingEnabled = true;
+      ctx2D.drawImage(off, 0, 0, cw, ch);
+
+      // Isotherm contour lines
+      if (state.showIsotherms) {
+        const levels = 6;
+        ctx2D.fillStyle = 'rgba(255,255,255,0.22)';
+        const stepX = cw / GRID_RES;
+        const stepY = ch / GRID_RES;
+        for (let l = 1; l < levels; l++) {
+          const iso = state.minTemp + (span * l) / levels;
+          for (let iy = 0; iy < GRID_RES - 1; iy++) {
+            for (let ix = 0; ix < GRID_RES - 1; ix++) {
+              const t0 = state.tempGrid[iy * GRID_RES + ix];
+              const tx = state.tempGrid[iy * GRID_RES + (ix + 1)];
+              const ty = state.tempGrid[(iy + 1) * GRID_RES + ix];
+              if ((t0 < iso && tx >= iso) || (t0 >= iso && tx < iso) ||
+                  (t0 < iso && ty >= iso) || (t0 >= iso && ty < iso)) {
+                ctx2D.fillRect(ix * stepX, iy * stepY, 1.2, 1.2);
+              }
+            }
+          }
+        }
+      }
+
+      // Die footprint outlines
+      ctx2D.save();
+      ctx2D.strokeStyle = 'rgba(255,255,255,0.65)';
+      ctx2D.lineWidth = 1.2;
+      ctx2D.setLineDash([4, 3]);
+      state.dieRects.forEach(r => {
+        const rx = (r.x + 0.5) * cw;
+        const ry = (r.y + 0.5) * ch;
+        ctx2D.strokeRect(rx, ry, r.w * cw, r.h * ch);
+      });
+      ctx2D.restore();
+
+      // Hotspot markers
+      if (state.showHotspots) {
+        ctx2D.font = '600 10px JetBrains Mono, monospace';
+        ctx2D.textAlign = 'center';
+        state.hotspots.forEach(hs => {
+          const px = (hs.xNorm + 0.5) * cw;
+          const py = (hs.yNorm + 0.5) * ch;
+          ctx2D.beginPath();
+          ctx2D.arc(px, py, 4, 0, Math.PI * 2);
+          ctx2D.fillStyle = '#ffffff';
+          ctx2D.fill();
+          ctx2D.strokeStyle = '#090d14';
+          ctx2D.lineWidth = 1.5;
+          ctx2D.stroke();
+
+          ctx2D.fillStyle = 'rgba(9,13,20,0.75)';
+          const txt = `${hs.label} ${hs.temp.toFixed(0)}°`;
+          const tw = ctx2D.measureText(txt).width + 8;
+          ctx2D.fillRect(px - tw / 2, py - 20, tw, 13);
+          ctx2D.fillStyle = '#f8fafc';
+          ctx2D.fillText(txt, px, py - 10);
+        });
+      }
+
+      // Subtle mm axis ticks at edges
+      ctx2D.font = '500 9px JetBrains Mono, monospace';
+      ctx2D.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx2D.textAlign = 'left';
+      ctx2D.fillText(`0,0 mm`, 5, 11);
+      ctx2D.textAlign = 'right';
+      ctx2D.fillText(`${state.widthMm.toFixed(1)} × ${state.depthMm.toFixed(1)} mm`, cw - 5, ch - 6);
+
+      renderLegendBar();
+    }
+
+    // Hover probe on 2D Canvas
+    canvas2D.addEventListener('mousemove', (e) => {
+      const rect = canvas2D.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const u = Math.max(0, Math.min(1, x / rect.width));
+      const v = Math.max(0, Math.min(1, y / rect.height));
+      const xMm = u * state.widthMm;
+      const yMm = v * state.depthMm;
+      const temp = sampleTempNormalized(u - 0.5, v - 0.5);
+
+      const tooltip = document.getElementById('probe-tooltip');
+      document.getElementById('probe-coords').textContent = `X: ${xMm.toFixed(1)} mm, Y: ${yMm.toFixed(1)} mm`;
+      document.getElementById('probe-temp').textContent = `Temp: ${temp.toFixed(1)} °C`;
+      tooltip.style.left = `${Math.min(rect.width - 140, Math.max(8, x + 14))}px`;
+      tooltip.style.top = `${Math.max(8, y - 42)}px`;
+      tooltip.classList.remove('hidden');
+    });
+
+    canvas2D.addEventListener('mouseleave', () => {
+      document.getElementById('probe-tooltip').classList.add('hidden');
+    });
+
+    // Export 2D Heat Map as PNG
+    document.getElementById('btn-export-png').addEventListener('click', () => {
+      const link = document.createElement('a');
+      link.download = `cpu-thermal-heatmap-${state.socket}-${state.tdp}W.png`;
+      link.href = canvas2D.toDataURL('image/png');
+      link.click();
+      showToast('2D Thermal Heat Map exported as PNG.');
+    });
+
+    // =========================================================================
+    // 6. UI UPDATES & EVENT WIRING
+    // =========================================================================
+    function updateMetrics() {
+      document.getElementById('metric-peak').textContent = state.maxTemp.toFixed(1);
+      document.getElementById('metric-avg').textContent = state.avgTemp.toFixed(1);
+      document.getElementById('metric-dt').textContent = state.baseDeltaT.toFixed(1);
+      document.getElementById('metric-tj').textContent = state.junctionTemp.toFixed(1);
+      document.getElementById('metric-rth').textContent = state.effectiveRth.toFixed(3);
+      document.getElementById('legend-cooling-mode').textContent =
+        `${state.cooling === 'water' ? 'Water' : 'Air'} • ${state.flow}%`;
+    }
+
+    function updateAll() {
+      solveThermal();
+      updateMetrics();
+      render2DHeatmap();
+      update3DVertexColors();
+      update3DHotspots();
+    }
+
+    // Air / Water cooling toggle
+    const btnAir = document.getElementById('btn-cool-air');
+    const btnWater = document.getElementById('btn-cool-water');
+
+    function setCoolingMode(mode) {
+      state.cooling = mode;
+      if (mode === 'air') {
+        btnAir.className = 'py-2 rounded-lg text-xs font-semibold transition bg-amber-400 text-slate-950 shadow';
+        btnWater.className = 'py-2 rounded-lg text-xs font-semibold transition bg-slate-800 text-slate-400 hover:text-white';
+        document.getElementById('label-ambient').textContent = 'Ambient Air Temp';
+        document.getElementById('label-flow').textContent = 'Fan RPM';
+      } else {
+        btnWater.className = 'py-2 rounded-lg text-xs font-semibold transition bg-sky-500 text-slate-950 shadow';
+        btnAir.className = 'py-2 rounded-lg text-xs font-semibold transition bg-slate-800 text-slate-400 hover:text-white';
+        document.getElementById('label-ambient').textContent = 'Coolant Temp';
+        document.getElementById('label-flow').textContent = 'Pump Flow Rate';
+      }
+      updateAll();
+    }
+
+    btnAir.addEventListener('click', () => setCoolingMode('air'));
+    btnWater.addEventListener('click', () => setCoolingMode('water'));
+
+    // Sliders
+    document.getElementById('slider-tdp').addEventListener('input', (e) => {
+      state.tdp = Number(e.target.value);
+      document.getElementById('val-tdp').textContent = `${state.tdp} W`;
+      updateAll();
+    });
+    document.getElementById('slider-ambient').addEventListener('input', (e) => {
+      state.ambient = Number(e.target.value);
+      document.getElementById('val-ambient').textContent = `${state.ambient} °C`;
+      updateAll();
+    });
+    document.getElementById('slider-flow').addEventListener('input', (e) => {
+      state.flow = Number(e.target.value);
+      document.getElementById('val-flow').textContent = `${state.flow} %`;
+      updateAll();
+    });
+
+    // Select controls
+    document.getElementById('heat-pattern').addEventListener('change', (e) => {
+      state.pattern = e.target.value;
+      updateAll();
+    });
+    document.getElementById('colormap-select').addEventListener('change', (e) => {
+      state.colormap = e.target.value;
+      updateAll();
+    });
+
+    // Checkboxes
+    document.getElementById('chk-wireframe').addEventListener('change', (e) => {
+      state.showWireframe = e.target.checked;
+      if (wireframeMesh) wireframeMesh.visible = state.showWireframe;
+    });
+    document.getElementById('chk-hotspots').addEventListener('change', (e) => {
+      state.showHotspots = e.target.checked;
+      render2DHeatmap();
+      update3DHotspots();
+    });
+    document.getElementById('chk-isotherms').addEventListener('change', (e) => {
+      state.showIsotherms = e.target.checked;
+      render2DHeatmap();
+    });
+
+    // Socket preset & custom dimensions
+    const socketSelect = document.getElementById('socket-preset');
+    const customRow = document.getElementById('custom-dims-row');
+    const customW = document.getElementById('custom-w');
+    const customD = document.getElementById('custom-d');
+
+    function rescaleCurrentMesh() {
+      if (!heatBlockMesh) return;
+      const geo = heatBlockMesh.geometry.clone();
+      applyMeshGeometry(geo);
+      updateAll();
+    }
+
+    socketSelect.addEventListener('change', (e) => {
+      state.socket = e.target.value;
+      if (state.socket === 'CUSTOM') {
+        customRow.classList.remove('hidden');
+        state.widthMm = Math.max(15, Number(customW.value) || 40);
+        state.depthMm = Math.max(15, Number(customD.value) || 40);
+      } else {
+        customRow.classList.add('hidden');
+        state.widthMm = SOCKETS[state.socket].width;
+        state.depthMm = SOCKETS[state.socket].depth;
+      }
+      rescaleCurrentMesh();
+    });
+
+    customW.addEventListener('input', () => {
+      state.widthMm = Math.max(15, Math.min(120, Number(customW.value) || 40));
+      rescaleCurrentMesh();
+    });
+    customD.addEventListener('input', () => {
+      state.depthMm = Math.max(15, Math.min(120, Number(customD.value) || 40));
+      rescaleCurrentMesh();
+    });
+
+    // Reset default mesh
+    document.getElementById('btn-reset-mesh').addEventListener('click', () => {
+      if (threeInitialized) {
+        buildDefaultHeatBlock();
+        updateAll();
+        showToast('Restored default finned CPU cold-plate mesh.');
+      }
+    });
+
+    // STL Drag & Drop + File Picker
+    const dropzone = document.getElementById('stl-dropzone');
+    const fileInput = document.getElementById('stl-file-input');
+
+    dropzone.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) handleSTLFile(e.target.files[0]);
+    });
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('border-sky-400', 'bg-slate-800/80');
+    });
+    dropzone.addEventListener('dragleave', () => {
+      dropzone.classList.remove('border-sky-400', 'bg-slate-800/80');
+    });
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('border-sky-400', 'bg-slate-800/80');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) handleSTLFile(e.dataTransfer.files[0]);
+    });
+
+    window.addEventListener('resize', () => {
+      render2DHeatmap();
+    });
+
+    // Initialize application on window load
+    window.onload = function () {
+      solveThermal();
+      updateMetrics();
+      initThree();
+      render2DHeatmap();
+    };
+  </script>
+</body>
+</html>
